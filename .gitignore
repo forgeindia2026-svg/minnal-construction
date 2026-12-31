@@ -1,0 +1,36 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+!.env.prod.example
+*.pem
+*.key
+
+# Uploads & Gradle
+uploads/
+.gradle/
+.flutter-plugins*
+
+# Java / Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+*.log
+
+# Node / React
+node_modules/
+dist/
+build/
+.vite/
+
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+*.iml
+
+# IDE & OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db

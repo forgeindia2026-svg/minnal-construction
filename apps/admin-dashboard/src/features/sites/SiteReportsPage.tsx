@@ -1,0 +1,420 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AlertTriangle, Camera, ClipboardList, Plus, Upload, X } from 'lucide-react';
+import { FormEvent, useEffect, useState } from 'react';
+import { cmsApi, SiteReport } from '../../services/api';
+
+export function SiteReportsPage() {
+  const qc = useQueryClient();
+  const [tab, setTab] = useState<'dpr' | 'issues'>('dpr');
+
+  const { data: reports, isLoading } = useQuery({ queryKey: ['site-reports'], queryFn: cmsApi.listSiteReports });
+  const { data: issues } = useQuery({ queryKey: ['site-issues'], queryFn: cmsApi.listSiteIssues });
+  const { data: projects } = useQuery({ queryKey: ['projects'], queryFn: cmsApi.listProjects });
+  const { data: sites } = useQuery({ queryKey: ['sites'], queryFn: cmsApi.listSites });
+
+  const [showDprModal, setShowDprModal] = useState(false);
+  const [projectId, setProjectId] = useState('');
+  const [siteId, setSiteId] = useState('');
+  const [reportDate, setReportDate] = useState(new Date().toISOString().slice(0, 10));
+  const [workSummary, setWorkSummary] = useState('');
+  const [workforceCount, setWorkforceCount] = useState('12');
+  const [weather, setWeather] = useState('Clear');
+
+  const [showIssueModal, setShowIssueModal] = useState(false);
+  const [issueProjectId, setIssueProjectId] = useState('');
+  const [issueCategory, setIssueCategory] = useState('QUALITY');
+  const [issueSeverity, setIssueSeverity] = useState('MEDIUM');
+  const [issueDesc, setIssueDesc] = useState('');
+
+  const [photoReport, setPhotoReport] = useState<SiteReport | null>(null);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoCaption, setPhotoCaption] = useState('');
+  const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({});
+
+  const { data: reportPhotos } = useQuery({
+    queryKey: ['report-photos', photoReport?.id],
+    queryFn: () => cmsApi.listReportPhotos(photoReport!.id),
+    enabled: Boolean(photoReport),
+  });
+
+  useEffect(() => {
+    if (!reportPhotos) return;
+    reportPhotos.forEach((p) => {
+      if (!photoUrls[p.id]) {
+        cmsApi.fetchReportPhotoBlobUrl(p.id).then((url) => {
+          setPhotoUrls((prev) => ({ ...prev, [p.id]: url }));
+        });
+      }
+    });
+  }, [reportPhotos, photoUrls]);
+
+  const uploadPhotoMut = useMutation({
+    mutationFn: ({ reportId, file, caption }: { reportId: string; file: File; caption?: string }) =>
+      cmsApi.uploadReportPhoto(reportId, file, caption),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['report-photos', photoReport?.id] });
+      setPhotoFile(null);
+      setPhotoCaption('');
+    },
+  });
+
+  const createDprMut = useMutation({
+    mutationFn: cmsApi.createSiteReport,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['site-reports'] });
+      setShowDprModal(false);
+      setWorkSummary('');
+    },
+  });
+
+  const reviewMut = useMutation({
+    mutationFn: ({ id, action }: { id: string; action: 'submit' | 'approve' | 'return' }) =>
+      cmsApi.reviewSiteReport(id, action),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['site-reports'] }),
+  });
+
+  const createIssueMut = useMutation({
+    mutationFn: cmsApi.createSiteIssue,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['site-issues'] });
+      setShowIssueModal(false);
+      setIssueDesc('');
+    },
+  });
+
+  const closeIssueMut = useMutation({
+    mutationFn: (id: string) => cmsApi.updateSiteIssue(id, { status: 'RESOLVED', correctiveAction: 'Resolved on site' }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['site-issues'] }),
+  });
+
+  const filteredSites = sites?.content.filter((s) => s.projectId === projectId) ?? [];
+
+  const handleCreateDpr = (e: FormEvent) => {
+    e.preventDefault();
+    createDprMut.mutate({
+      projectId,
+      siteId,
+      reportDate,
+      weather,
+      workSummary,
+      workforceCount: Number(workforceCount) || 0,
+    });
+  };
+
+  const handleCreateIssue = (e: FormEvent) => {
+    e.preventDefault();
+    createIssueMut.mutate({
+      projectId: issueProjectId,
+      category: issueCategory,
+      severity: issueSeverity,
+      description: issueDesc,
+    });
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setTab('dpr')}
+            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium ${
+              tab === 'dpr' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700'
+            }`}
+          >
+            <ClipboardList className="w-4 h-4" /> Daily Site Reports (DPR)
+          </button>
+          <button
+            onClick={() => setTab('issues')}
+            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium ${
+              tab === 'issues' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700'
+            }`}
+          >
+            <AlertTriangle className="w-4 h-4" /> Site Issues
+          </button>
+        </div>
+
+        {tab === 'dpr' ? (
+          <button
+            onClick={() => setShowDprModal(true)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium"
+          >
+            <Plus className="w-4 h-4" /> New DPR
+          </button>
+        ) : (
+          <button
+            onClick={() => setShowIssueModal(true)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium"
+          >
+            <Plus className="w-4 h-4" /> Log Site Issue
+          </button>
+        )}
+      </div>
+
+      {tab === 'dpr' ? (
+        <>
+          <div className="md:hidden space-y-3">
+            {isLoading ? (
+              <div className="bg-white p-6 rounded-2xl border border-stone-200 text-center text-sm text-slate-500">Loading...</div>
+            ) : !reports?.content.length ? (
+              <div className="bg-white p-6 rounded-2xl border border-stone-200 text-center text-sm text-slate-500">No site reports yet.</div>
+            ) : (
+              reports.content.map((r) => (
+                <div key={r.id} className="rounded-2xl bg-gradient-to-br from-[#16367A] to-[#0E2252] text-white p-5 shadow-md space-y-3.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <span className="font-mono text-xs text-amber-300">{r.reportDate}</span>
+                      <p className="text-sm font-semibold text-white mt-1">{r.workSummary}</p>
+                    </div>
+                    <span className="px-2.5 py-0.5 rounded-full bg-white text-slate-900 text-[10px] font-bold uppercase shrink-0">{r.status}</span>
+                  </div>
+                  <div className="flex gap-2 text-xs">
+                    <span className="px-3 py-1 rounded-lg bg-white/15 border border-white/15">Workers: {r.workforceCount}</span>
+                    {r.weather && <span className="px-3 py-1 rounded-lg bg-white/15 border border-white/15">{r.weather}</span>}
+                  </div>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <button onClick={() => setPhotoReport(r)} className="flex-1 py-2 px-3 rounded-xl bg-white text-slate-900 font-semibold text-xs inline-flex items-center justify-center gap-1">
+                      <Camera className="w-3.5 h-3.5" /> Photos
+                    </button>
+                    {r.status === 'DRAFT' && (
+                      <button onClick={() => reviewMut.mutate({ id: r.id, action: 'submit' })} className="flex-1 py-2 px-3 rounded-xl bg-amber-400 text-stone-950 font-bold text-xs">Submit</button>
+                    )}
+                    {r.status === 'SUBMITTED' && (
+                      <>
+                        <button onClick={() => reviewMut.mutate({ id: r.id, action: 'approve' })} className="flex-1 py-2 px-3 rounded-xl bg-emerald-400 text-stone-950 font-bold text-xs">Approve</button>
+                        <button onClick={() => reviewMut.mutate({ id: r.id, action: 'return' })} className="flex-1 py-2 px-3 rounded-xl bg-amber-400 text-stone-950 font-bold text-xs">Return</button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+          <div className="hidden md:block bg-white rounded-xl border border-slate-200 overflow-x-auto">
+          <table className="w-full text-sm text-left">
+            <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+              <tr>
+                <th className="px-4 py-3">Date</th>
+                <th className="px-4 py-3">Work Summary</th>
+                <th className="px-4 py-3">Workforce</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {isLoading ? (
+                <tr><td colSpan={5} className="px-4 py-6 text-center text-slate-500">Loading...</td></tr>
+              ) : !reports?.content.length ? (
+                <tr><td colSpan={5} className="px-4 py-6 text-center text-slate-500">No site reports yet.</td></tr>
+              ) : (
+                reports.content.map((r) => (
+                  <tr key={r.id} className="hover:bg-slate-50">
+                    <td className="px-4 py-3 font-mono text-xs">{r.reportDate}</td>
+                    <td className="px-4 py-3 max-w-md truncate">{r.workSummary}</td>
+                    <td className="px-4 py-3">{r.workforceCount}</td>
+                    <td className="px-4 py-3"><span className="px-2 py-0.5 rounded-full text-xs bg-slate-100 text-slate-700">{r.status}</span></td>
+                    <td className="px-4 py-3 flex flex-wrap gap-1.5">
+                      <button
+                        onClick={() => setPhotoReport(r)}
+                        className="text-xs px-2.5 py-1 rounded border border-slate-200 hover:bg-slate-100 inline-flex items-center gap-1"
+                      >
+                        <Camera className="w-3 h-3" /> Photos
+                      </button>
+                      {r.status === 'DRAFT' && (
+                        <button onClick={() => reviewMut.mutate({ id: r.id, action: 'submit' })} className="text-xs px-2.5 py-1 rounded bg-slate-900 text-white">Submit</button>
+                      )}
+                      {r.status === 'SUBMITTED' && (
+                        <>
+                          <button onClick={() => reviewMut.mutate({ id: r.id, action: 'approve' })} className="text-xs px-2.5 py-1 rounded bg-emerald-600 text-white">Approve</button>
+                          <button onClick={() => reviewMut.mutate({ id: r.id, action: 'return' })} className="text-xs px-2.5 py-1 rounded bg-amber-600 text-white">Return</button>
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+        </>
+      ) : (
+        <>
+          <div className="md:hidden space-y-3">
+            {!issues?.content.length ? (
+              <div className="bg-white p-6 rounded-2xl border border-stone-200 text-center text-sm text-slate-500">No site issues logged.</div>
+            ) : (
+              issues.content.map((iss) => (
+                <div key={iss.id} className="rounded-2xl bg-gradient-to-br from-[#8B1E24] to-[#5E1117] text-white p-5 shadow-md space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-mono text-xs text-amber-300">#{iss.issueNumber} • {iss.category}</span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-white text-slate-900 text-[10px] font-bold uppercase">{iss.status}</span>
+                  </div>
+                  <p className="text-sm font-medium text-white">{iss.description}</p>
+                  {iss.status === 'OPEN' && (
+                    <button onClick={() => closeIssueMut.mutate(iss.id)} className="w-full py-2 rounded-xl bg-emerald-400 text-stone-950 font-bold text-xs">
+                      Mark Resolved
+                    </button>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+          <div className="hidden md:block bg-white rounded-xl border border-slate-200 overflow-x-auto">
+          <table className="w-full text-sm text-left">
+            <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+              <tr>
+                <th className="px-4 py-3">Issue #</th>
+                <th className="px-4 py-3">Category</th>
+                <th className="px-4 py-3">Severity</th>
+                <th className="px-4 py-3">Description</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {!issues?.content.length ? (
+                <tr><td colSpan={6} className="px-4 py-6 text-center text-slate-500">No site issues logged.</td></tr>
+              ) : (
+                issues.content.map((iss) => (
+                  <tr key={iss.id} className="hover:bg-slate-50">
+                    <td className="px-4 py-3 font-mono text-xs">{iss.issueNumber}</td>
+                    <td className="px-4 py-3">{iss.category}</td>
+                    <td className="px-4 py-3">{iss.severity}</td>
+                    <td className="px-4 py-3 max-w-md truncate">{iss.description}</td>
+                    <td className="px-4 py-3"><span className="px-2 py-0.5 rounded-full text-xs bg-amber-50 text-amber-700">{iss.status}</span></td>
+                    <td className="px-4 py-3">
+                      {iss.status === 'OPEN' && (
+                        <button onClick={() => closeIssueMut.mutate(iss.id)} className="text-xs px-2.5 py-1 rounded bg-emerald-600 text-white">
+                          Mark Resolved
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+        </>
+      )}
+
+      {/* New DPR Modal */}
+      {showDprModal && (
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+          <form onSubmit={handleCreateDpr} className="bg-white rounded-xl max-w-md w-full p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-bold text-slate-900">Submit Daily Site Report</h2>
+              <button type="button" onClick={() => setShowDprModal(false)}><X className="w-4 h-4" /></button>
+            </div>
+            <select required value={projectId} onChange={(e) => { setProjectId(e.target.value); setSiteId(''); }} className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm bg-white">
+              <option value="">Select Project *</option>
+              {projects?.content.map((p) => (
+                <option key={p.id} value={p.id}>{p.projectCode} - {p.projectName}</option>
+              ))}
+            </select>
+            <select required value={siteId} onChange={(e) => setSiteId(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm bg-white">
+              <option value="">Select Site *</option>
+              {filteredSites.map((s) => (
+                <option key={s.id} value={s.id}>{s.siteCode} - {s.siteName}</option>
+              ))}
+            </select>
+            <div className="grid grid-cols-2 gap-3">
+              <input type="date" required value={reportDate} onChange={(e) => setReportDate(e.target.value)} className="px-3 py-2 border border-slate-300 rounded-md text-sm" />
+              <input type="number" required placeholder="Workforce Count" value={workforceCount} onChange={(e) => setWorkforceCount(e.target.value)} className="px-3 py-2 border border-slate-300 rounded-md text-sm" />
+            </div>
+            <input placeholder="Weather (e.g. Clear, Sunny)" value={weather} onChange={(e) => setWeather(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm" />
+            <textarea required rows={3} placeholder="Work completed today *" value={workSummary} onChange={(e) => setWorkSummary(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm" />
+            <button type="submit" disabled={createDprMut.isPending} className="w-full py-2.5 rounded-md bg-slate-900 text-white text-sm font-medium">
+              {createDprMut.isPending ? 'Saving...' : 'Save DPR Draft'}
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* New Site Issue Modal */}
+      {showIssueModal && (
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+          <form onSubmit={handleCreateIssue} className="bg-white rounded-xl max-w-md w-full p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-bold text-slate-900">Log Site Issue</h2>
+              <button type="button" onClick={() => setShowIssueModal(false)}><X className="w-4 h-4" /></button>
+            </div>
+            <select required value={issueProjectId} onChange={(e) => setIssueProjectId(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm bg-white">
+              <option value="">Select Project *</option>
+              {projects?.content.map((p) => (
+                <option key={p.id} value={p.id}>{p.projectCode} - {p.projectName}</option>
+              ))}
+            </select>
+            <div className="grid grid-cols-2 gap-3">
+              <select value={issueCategory} onChange={(e) => setIssueCategory(e.target.value)} className="px-3 py-2 border border-slate-300 rounded-md text-sm bg-white">
+                <option value="QUALITY">QUALITY</option>
+                <option value="SAFETY">SAFETY</option>
+                <option value="MATERIAL">MATERIAL</option>
+                <option value="LABOUR">LABOUR</option>
+              </select>
+              <select value={issueSeverity} onChange={(e) => setIssueSeverity(e.target.value)} className="px-3 py-2 border border-slate-300 rounded-md text-sm bg-white">
+                <option value="LOW">LOW</option>
+                <option value="MEDIUM">MEDIUM</option>
+                <option value="HIGH">HIGH</option>
+              </select>
+            </div>
+            <textarea required rows={3} placeholder="Issue description *" value={issueDesc} onChange={(e) => setIssueDesc(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm" />
+            <button type="submit" disabled={createIssueMut.isPending} className="w-full py-2.5 rounded-md bg-slate-900 text-white text-sm font-medium">
+              Log Issue
+            </button>
+          </form>
+        </div>
+      )}
+      {/* DPR Photos Modal */}
+      {photoReport && (
+        <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <span className="text-xs font-mono text-slate-500">{photoReport.reportDate}</span>
+                <h2 className="text-lg font-bold text-slate-900">Site Progress Photos</h2>
+              </div>
+              <button type="button" onClick={() => setPhotoReport(null)}><X className="w-5 h-5" /></button>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!photoFile) return;
+                uploadPhotoMut.mutate({ reportId: photoReport.id, file: photoFile, caption: photoCaption || undefined });
+              }}
+              className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap gap-3 items-end"
+            >
+              <div className="flex-1 min-w-[180px]">
+                <label className="block text-xs font-medium text-slate-600 mb-1">Select Photo (JPG / PNG / WEBP)</label>
+                <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)} className="w-full text-xs" />
+              </div>
+              <input placeholder="Caption (e.g. Slab concreting)" value={photoCaption} onChange={(e) => setPhotoCaption(e.target.value)} className="px-3 py-1.5 border border-slate-300 rounded text-sm bg-white" />
+              <button type="submit" disabled={uploadPhotoMut.isPending} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold">
+                <Upload className="w-3.5 h-3.5" /> {uploadPhotoMut.isPending ? 'Uploading...' : 'Upload'}
+              </button>
+            </form>
+
+            {!reportPhotos?.length ? (
+              <p className="text-sm text-slate-500 text-center py-6">No photos uploaded for this DPR yet.</p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {reportPhotos.map((p) => (
+                  <div key={p.id} className="rounded-xl border border-slate-200 overflow-hidden bg-slate-50">
+                    {photoUrls[p.id] ? (
+                      <img src={photoUrls[p.id]} alt={p.caption || p.fileName} className="w-full h-44 object-cover" />
+                    ) : (
+                      <div className="w-full h-44 flex items-center justify-center text-xs text-slate-400">Loading photo...</div>
+                    )}
+                    <div className="p-2.5 text-xs text-slate-700 font-medium truncate">
+                      {p.caption || p.fileName}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

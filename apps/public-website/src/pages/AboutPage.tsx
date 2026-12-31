@@ -1,0 +1,70 @@
+import { Award, CheckCircle2, Shield, Users } from 'lucide-react';
+import { Link } from 'react-router-dom';
+
+export function AboutPage() {
+  return (
+    <div>
+      <section className="bg-stone-900 text-white py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <span className="text-xs font-semibold uppercase tracking-widest text-amber-400">About Minnal Constructions</span>
+          <h1 className="text-3xl sm:text-4xl font-bold mt-2 max-w-2xl">
+            15+ Years of Engineering Excellence & Transparent Delivery
+          </h1>
+          <p className="text-stone-300 mt-4 max-w-2xl leading-relaxed">
+            Founded in 2011, Minnal Constructions has delivered over 120 residential villas, commercial complexes, and turnkey interiors across Tamil Nadu with zero hidden costs.
+          </p>
+        </div>
+      </section>
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        <img
+          src="/images/project-interior.jpg"
+          alt="Luxury residential interior built by Minnal Constructions"
+          className="rounded-2xl shadow-lg object-cover w-full h-80 sm:h-96"
+        />
+        <div className="space-y-6">
+          <h2 className="text-2xl sm:text-3xl font-bold text-stone-900">Why Homeowners & Businesses Trust Us</h2>
+          <p className="text-stone-600 leading-relaxed">
+            Construction shouldn't be stressful or opaque. Our digital Construction Management System gives every client real-time visibility into daily progress reports, stage milestones, material quality checks, and payment receipts.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="p-4 rounded-xl bg-white border border-stone-200 flex items-start gap-3">
+              <Shield className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+              <div>
+                <h3 className="font-semibold text-sm">10-Year Structural Warranty</h3>
+                <p className="text-xs text-stone-500 mt-0.5">IS-code compliant structural design & tested materials.</p>
+              </div>
+            </div>
+            <div className="p-4 rounded-xl bg-white border border-stone-200 flex items-start gap-3">
+              <CheckCircle2 className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+              <div>
+                <h3 className="font-semibold text-sm">Fixed-Price BOQ</h3>
+                <p className="text-xs text-stone-500 mt-0.5">Itemized quotations with zero surprise escalations.</p>
+              </div>
+            </div>
+            <div className="p-4 rounded-xl bg-white border border-stone-200 flex items-start gap-3">
+              <Users className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+              <div>
+                <h3 className="font-semibold text-sm">Dedicated Site Engineer</h3>
+                <p className="text-xs text-stone-500 mt-0.5">Daily photo updates & quality inspection logs.</p>
+              </div>
+            </div>
+            <div className="p-4 rounded-xl bg-white border border-stone-200 flex items-start gap-3">
+              <Award className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+              <div>
+                <h3 className="font-semibold text-sm">On-Time Handover</h3>
+                <p className="text-xs text-stone-500 mt-0.5">98% projects handed over on or before schedule.</p>
+              </div>
+            </div>
+          </div>
+          <Link
+            to="/quote"
+            className="inline-block px-6 py-3 rounded-md bg-stone-900 text-white text-sm font-semibold hover:bg-stone-800"
+          >
+            Book a Free Site Consultation
+          </Link>
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -323,7 +323,7 @@ export function HomePage() {
             {TESTIMONIALS.map((t) => (
               <div
                 key={t.name}
-                className="min-w-[82%] sm:min-w-[65%] md:min-w-0 snap-center shrink-0 bg-white p-6 rounded-2xl border border-stone-200 shadow-xs flex flex-col"
+                className="w-[84%] sm:w-[65%] md:w-auto snap-center shrink-0 whitespace-normal bg-white p-6 rounded-2xl border border-stone-200 shadow-xs flex flex-col"
               >
                 <div className="flex gap-1 text-amber-500 mb-4">
                   {[1, 2, 3, 4, 5].map((n) => (

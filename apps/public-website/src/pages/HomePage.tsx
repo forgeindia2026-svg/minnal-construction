@@ -120,6 +120,52 @@ export function HomePage() {
       {/* Architectural Hero Slider (4 Slides) */}
       <HeroSlider />
 
+      {/* About Minnal Constructions */}
+      <section className="bg-white border-b border-stone-200 py-12 sm:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-4">
+            <span className="inline-block text-xs font-bold uppercase tracking-widest text-amber-800 bg-amber-100 px-3 py-1 rounded-full">
+              ABOUT MINNAL CONSTRUCTIONS
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-bold text-stone-900 leading-tight">
+              Strong &amp; Honest Home Building Across Krishnagiri, Hosur &amp; Dharmapuri
+            </h2>
+            <p className="text-sm sm:text-base text-stone-600 leading-relaxed">
+              Led by <strong className="text-stone-900">Vignesh Sivakumar</strong> at our Perumal Nagar office, Minnal Constructions builds independent villas, duplex homes, and commercial spaces with transparent BOQ pricing, branded materials, daily site photo updates, and a 1-year free repair warranty.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Link
+                to="/about"
+                className="px-5 py-2.5 rounded-xl bg-[#181614] text-amber-300 text-sm font-bold hover:bg-stone-800 transition-colors inline-flex items-center gap-2"
+              >
+                About Our Company <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to="/track"
+                className="px-5 py-2.5 rounded-xl border border-stone-300 text-stone-800 text-sm font-semibold hover:border-[#B86628] transition-colors"
+              >
+                Track My Site
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 grid grid-cols-3 gap-3">
+            <div className="p-4 rounded-2xl bg-[#FAF7F0] border border-stone-200 text-center">
+              <p className="text-xl sm:text-2xl font-bold text-[#B86628]">6 Steps</p>
+              <p className="text-[11px] sm:text-xs text-stone-600 mt-1 font-medium">Stage-Checked Billing</p>
+            </div>
+            <div className="p-4 rounded-2xl bg-[#FAF7F0] border border-stone-200 text-center">
+              <p className="text-xl sm:text-2xl font-bold text-[#B86628]">Daily</p>
+              <p className="text-[11px] sm:text-xs text-stone-600 mt-1 font-medium">Live Photo Updates</p>
+            </div>
+            <div className="p-4 rounded-2xl bg-[#FAF7F0] border border-stone-200 text-center">
+              <p className="text-xl sm:text-2xl font-bold text-[#B86628]">1 Year</p>
+              <p className="text-[11px] sm:text-xs text-stone-600 mt-1 font-medium">Free Repair Warranty</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Bento-Grid Featured Portfolio */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-14 sm:pt-20 pb-8 sm:pb-10">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 sm:mb-10 gap-3">

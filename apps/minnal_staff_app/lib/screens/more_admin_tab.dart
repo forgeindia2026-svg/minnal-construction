@@ -8,6 +8,7 @@ import 'package:video_player/video_player.dart';
 import '../services/api_client.dart';
 import '../widgets/web_video_player.dart';
 import 'accounting_screen.dart';
+import 'customer_receipts_screen.dart';
 
 class MoreAdminTab extends StatelessWidget {
   final StaffApiClient api;
@@ -43,7 +44,7 @@ class MoreAdminTab extends StatelessWidget {
             'subtitle': 'Payments received from customers',
             'icon': Icons.call_received,
             'color': const Color(0xFF047857),
-            'page': AccountingScreen(api: api, mode: 'CUSTOMER_RECEIPT'),
+            'page': CustomerReceiptsScreen(api: api),
           },
           {
             'title': 'Supplier payments',

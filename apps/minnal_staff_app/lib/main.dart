@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'screens/accounting_screen.dart';
 import 'screens/attendance_tab.dart';
+import 'screens/customer_receipts_screen.dart';
 import 'screens/erp_records_screen.dart';
 import 'screens/erp_report_screen.dart';
 import 'screens/dashboard_tab.dart';
@@ -315,7 +316,7 @@ class _MinnalStaffAppState extends State<MinnalStaffApp> {
       MoreAdminTab(api: widget.api),
       AccountingScreen(key: const ValueKey('PURCHASE_BILL'), api: widget.api, mode: 'PURCHASE_BILL'),
       AccountingScreen(key: const ValueKey('CLIENT_BILL'), api: widget.api, mode: 'CLIENT_BILL'),
-      AccountingScreen(key: const ValueKey('CUSTOMER_RECEIPT'), api: widget.api, mode: 'CUSTOMER_RECEIPT'),
+      CustomerReceiptsScreen(api: widget.api),
       AccountingScreen(key: const ValueKey('SUPPLIER_PAYMENT'), api: widget.api, mode: 'SUPPLIER_PAYMENT'),
       AccountingScreen(key: const ValueKey('EXPENSE'), api: widget.api, mode: 'EXPENSE'),
       AccountingScreen(key: const ValueKey('OTHER_INCOME'), api: widget.api, mode: 'OTHER_INCOME'),

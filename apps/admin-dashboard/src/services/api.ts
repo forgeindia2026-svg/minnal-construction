@@ -640,6 +640,7 @@ export const cmsApi = {
       projectId: string;
       projectName: string;
       projectCode: string;
+      customerName: string;
       amount: number;
       paymentDate: string;
       paymentMode: string;

@@ -2,6 +2,8 @@ package com.construction.cms.finance.controller;
 
 import com.construction.cms.common.response.ApiResponse;
 import com.construction.cms.common.security.UserPrincipal;
+import com.construction.cms.crm.entity.Customer;
+import com.construction.cms.crm.repository.CustomerRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import com.construction.cms.finance.entity.AccountingEntry;
@@ -35,17 +37,20 @@ public class AccountingController {
     private final SiteCustomerPaymentRepository paymentRepo;
     private final SiteExpenseRepository expenseRepo;
     private final ProjectRepository projectRepo;
+    private final CustomerRepository customerRepo;
 
     public AccountingController(
             AccountingEntryRepository entryRepo,
             SiteCustomerPaymentRepository paymentRepo,
             SiteExpenseRepository expenseRepo,
-            ProjectRepository projectRepo
+            ProjectRepository projectRepo,
+            CustomerRepository customerRepo
     ) {
         this.entryRepo = entryRepo;
         this.paymentRepo = paymentRepo;
         this.expenseRepo = expenseRepo;
         this.projectRepo = projectRepo;
+        this.customerRepo = customerRepo;
     }
 
     public record AccountingEntryDto(
@@ -82,6 +87,7 @@ public class AccountingController {
             UUID projectId,
             String projectName,
             String projectCode,
+            String customerName,
             BigDecimal amount,
             LocalDate paymentDate,
             String paymentMode,
@@ -187,14 +193,18 @@ public class AccountingController {
             @AuthenticationPrincipal UserPrincipal principal
     ) {
         Map<UUID, Project> pMap = projectMap(principal.getCompanyId());
+        Map<UUID, String> cMap = customerRepo.findByCompanyId(principal.getCompanyId(), Pageable.unpaged()).getContent()
+                .stream().collect(Collectors.toMap(Customer::getId, Customer::getName, (a, b) -> a));
         List<SiteCustomerPayment> list = paymentRepo.findByCompanyIdOrderByPaymentDateDescCreatedAtDesc(principal.getCompanyId());
         return ApiResponse.ok(list.stream().map(r -> {
             Project p = pMap.get(r.getProjectId());
+            String cname = cMap.getOrDefault(r.getCustomerId(), "—");
             return new CompanyReceiptDto(
                     r.getId(),
                     r.getProjectId(),
                     p != null ? p.getProjectName() : "Project",
                     p != null ? p.getProjectCode() : "",
+                    cname,
                     r.getAmount(),
                     r.getPaymentDate(),
                     r.getPaymentMethod(),

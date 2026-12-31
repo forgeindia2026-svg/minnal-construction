@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../services/customer_api.dart';
 
 class HomeTab extends StatefulWidget {
@@ -590,6 +591,124 @@ class _HomeTabState extends State<HomeTab> {
                       ),
                     )),
               ],
+            ),
+          ),
+
+          // 6 Easy Work Steps
+          const SizedBox(height: 18),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('6 EASY WORK STEPS', style: TextStyle(color: Color(0xFFB86628), fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
+                const SizedBox(height: 2),
+                const Text('You pay only after work is done and checked', style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                const Text(
+                  '6 checked stages with strength tests, pipe photos before plastering, and a 1-year free repair warranty.',
+                  style: TextStyle(fontSize: 12, color: Colors.black54),
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.black12),
+                  ),
+                  child: Column(
+                    children: [
+                      for (final st in const [
+                        ['1', 'Planning & Approvals', 'Final house plan & agreement signed', '5%'],
+                        ['2', 'Foundation Work', 'Soil check, steel check & concrete test', '13%'],
+                        ['3', 'Pillars, Walls & Roof Slab', 'Roof check, strength test & steel list', '34%'],
+                        ['4', 'Wiring & Pipe Work', 'Water leak test & photos before plastering', '12%'],
+                        ['5', 'Plastering & Waterproofing', '14-day water curing & bathroom leak test', '14%'],
+                        ['6', 'Painting, Finishing & Keys', 'Small fixes done, papers given & 1-year warranty', '22%'],
+                      ])
+                        ListTile(
+                          dense: true,
+                          leading: CircleAvatar(
+                            radius: 13,
+                            backgroundColor: const Color(0xFF181614),
+                            child: Text(st[0], style: const TextStyle(color: Color(0xFFFCD34D), fontSize: 11, fontWeight: FontWeight.bold)),
+                          ),
+                          title: Text(st[1], style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                          subtitle: Text(st[2], style: const TextStyle(fontSize: 11, color: Colors.black54)),
+                          trailing: Text('${st[3]} work', style: const TextStyle(color: Color(0xFFB86628), fontSize: 12, fontWeight: FontWeight.bold)),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Local Town Rules & Soil Help
+          const SizedBox(height: 18),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: Colors.black12),
+              ),
+              child: const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('LOCAL TOWN RULES & SOIL HELP', style: TextStyle(color: Color(0xFFB86628), fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
+                  SizedBox(height: 10),
+                  Text('Krishnagiri', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  Text('Krishnagiri local rules / DTCP approval & hard rock soil check', style: TextStyle(fontSize: 12, color: Colors.black54)),
+                  Divider(height: 18),
+                  Text('Hosur', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  Text('Hosur / SIPCOT area rules & red-soil foundation check', style: TextStyle(fontSize: 12, color: Colors.black54)),
+                  Divider(height: 18),
+                  Text('Dharmapuri', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  Text('DTCP house plan help & borewell / water tank sizing advice', style: TextStyle(fontSize: 12, color: Colors.black54)),
+                ],
+              ),
+            ),
+          ),
+
+          // Free Site Visit & Krishnagiri Office
+          const SizedBox(height: 18),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            child: Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: const Color(0xFF181614),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('FREE SITE VISIT • KRISHNAGIRI OFFICE', style: TextStyle(color: Color(0xFFF59E0B), fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
+                  const SizedBox(height: 6),
+                  const Text('Planning to build, design, or repair a home?', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Meet Vignesh Sivakumar at 1/94A, Minnal Complex, Near Govt. Women\'s College, Perumal Nagar, Kattiganapalli, Krishnagiri - 635 001',
+                    style: TextStyle(color: Colors.white70, fontSize: 12, height: 1.4),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: () => launchUrl(Uri.parse('tel:+919944842629')),
+                          style: FilledButton.styleFrom(backgroundColor: const Color(0xFFF59E0B), foregroundColor: Colors.black),
+                          icon: const Icon(Icons.call, size: 16),
+                          label: const Text('Call +91 99448 42629', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ],

@@ -16,6 +16,7 @@ import { FaqSection } from '../components/FaqSection';
 import { HeroSlider } from '../components/HeroSlider';
 import { PackagesSection } from '../components/PackagesSection';
 import { ReelsSection } from '../components/ReelsSection';
+import { WorkStepsSection } from '../components/WorkStepsSection';
 import { publicApi } from '../services/api';
 
 const FALLBACK_SERVICES = [
@@ -185,6 +186,9 @@ export function HomePage() {
 
       {/* Turnkey Packages Comparison */}
       <PackagesSection />
+
+      {/* 6 Easy Work Steps, Local Town Rules & Free Site Visit */}
+      <WorkStepsSection />
 
       {/* Services */}
       <section className="bg-white border-y border-stone-200 py-20">

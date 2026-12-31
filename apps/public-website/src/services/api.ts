@@ -1,7 +1,9 @@
 import axios from 'axios';
 
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
+  baseURL: API_BASE,
   headers: { 'Content-Type': 'application/json' },
 });
 
@@ -81,12 +83,12 @@ export const publicApi = {
     const res = await api.get<ApiEnvelope<CustomerPortalData>>(`/public/portal/lookup?${q.toString()}`);
     return res.data.data;
   },
-  getPortalPhotoUrl: (photoId: string) => `/api/v1/public/portal/photos/${photoId}`,
+  getPortalPhotoUrl: (photoId: string) => `${API_BASE}/public/portal/photos/${photoId}`,
   getReels: async () => {
     const res = await api.get<{ data: PublicReel[] }>('/public/reels');
     return res.data.data;
   },
-  getReelMediaUrl: (id: string) => `/api/v1/public/reels/${id}/media`,
+  getReelMediaUrl: (id: string) => `${API_BASE}/public/reels/${id}/media`,
 };
 
 export interface PublicReel {

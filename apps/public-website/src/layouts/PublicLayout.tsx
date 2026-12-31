@@ -129,10 +129,10 @@ export function PublicLayout() {
               <span>Minnal Constructions</span>
             </div>
             <p className="text-xs font-semibold uppercase tracking-wider text-amber-400 mb-2">
-              &ldquo;Striking Excellence in Construction&rdquo;
+              Strong &amp; Honest Home Building
             </p>
             <p className="text-sm text-stone-400 leading-relaxed max-w-md">
-              End-to-end residential, commercial, and turnkey construction delivered with transparent BOQ pricing, daily site reporting, and guaranteed engineering quality.
+              End-to-end residential, commercial, and turnkey construction delivered with transparent BOQ pricing, daily site reporting, and 1-year free repair warranty.
             </p>
           </div>
           <div>
@@ -147,9 +147,9 @@ export function PublicLayout() {
           <div>
             <h4 className="text-white font-medium mb-3">Contact</h4>
             <ul className="space-y-2.5 text-sm text-stone-400">
-              <li className="flex items-center gap-2"><Phone className="w-4 h-4 text-amber-400" /> +91 98765 43210</li>
-              <li className="flex items-center gap-2"><Mail className="w-4 h-4 text-amber-400" /> hello@minnalconstructions.in</li>
-              <li className="flex items-start gap-2"><MapPin className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" /> 42 Anna Salai, Guindy, Chennai, TN 600032</li>
+              <li className="flex items-center gap-2"><Phone className="w-4 h-4 text-amber-400" /> +91 99448 42629</li>
+              <li className="flex items-center gap-2"><Mail className="w-4 h-4 text-amber-400" /> minnalconstructions@outlook.com</li>
+              <li className="flex items-start gap-2"><MapPin className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" /> 1/94A, Minnal Complex, Near Govt. Women&apos;s College, Perumal Nagar, Kattiganapalli, Krishnagiri - 635 001</li>
             </ul>
           </div>
         </div>

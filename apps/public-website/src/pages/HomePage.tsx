@@ -319,9 +319,12 @@ export function HomePage() {
             <h2 className="text-3xl font-bold text-stone-900 mt-1">What Our Clients Say</h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-3 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:pb-0">
             {TESTIMONIALS.map((t) => (
-              <div key={t.name} className="bg-white p-6 rounded-2xl border border-stone-200 shadow-xs flex flex-col">
+              <div
+                key={t.name}
+                className="min-w-[82%] sm:min-w-[65%] md:min-w-0 snap-center shrink-0 bg-white p-6 rounded-2xl border border-stone-200 shadow-xs flex flex-col"
+              >
                 <div className="flex gap-1 text-amber-500 mb-4">
                   {[1, 2, 3, 4, 5].map((n) => (
                     <Star key={n} className="w-4 h-4 fill-current" />

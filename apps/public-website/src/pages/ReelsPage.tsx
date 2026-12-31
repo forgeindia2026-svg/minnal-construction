@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Film, MapPin } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { publicApi } from '../services/api';
 
@@ -25,19 +25,7 @@ export function ReelsPage() {
 
   return (
     <div className="bg-stone-50 min-h-screen">
-      <section className="bg-[#181614] text-white py-14 border-b border-stone-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <span className="text-xs font-bold uppercase tracking-widest text-amber-400 inline-flex items-center gap-1.5">
-            <Film className="w-3.5 h-3.5" /> SITE WALKTHROUGHS &amp; MEDIA
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-bold mt-2">Reels &amp; Site Gallery</h1>
-          <p className="text-sm sm:text-base text-stone-300 mt-2 max-w-2xl">
-            Watch live site progress videos, architectural elevation reels, and completed interior tours uploaded directly by our engineering team.
-          </p>
-        </div>
-      </section>
-
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
         <div className="flex flex-wrap gap-2">
           {CATEGORIES.map((c) => (
             <button

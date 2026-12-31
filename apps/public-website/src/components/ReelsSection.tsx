@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { Film, MapPin } from 'lucide-react';
+import { useRef } from 'react';
 import { publicApi } from '../services/api';
 
 export function ReelsSection() {
+  const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
   const { data: reels } = useQuery({
     queryKey: ['public-reels'],
     queryFn: publicApi.getReels,
@@ -11,6 +13,14 @@ export function ReelsSection() {
   if (!reels || reels.length === 0) {
     return null;
   }
+
+  const handlePlay = (activeId: string) => {
+    Object.entries(videoRefs.current).forEach(([id, el]) => {
+      if (id !== activeId && el && !el.paused) {
+        el.pause();
+      }
+    });
+  };
 
   return (
     <section className="py-16 sm:py-20 bg-[#FAF7F0] border-b border-stone-200">
@@ -35,13 +45,15 @@ export function ReelsSection() {
               >
                 {reel.mediaType === 'VIDEO' ? (
                   <video
+                    ref={(el) => {
+                      videoRefs.current[reel.id] = el;
+                    }}
                     src={mediaUrl}
                     controls
                     playsInline
-                    muted
-                    autoPlay
                     loop
                     preload="metadata"
+                    onPlay={() => handlePlay(reel.id)}
                     className="absolute inset-0 w-full h-full object-cover"
                   />
                 ) : (

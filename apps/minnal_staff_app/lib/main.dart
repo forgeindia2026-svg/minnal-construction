@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'screens/accounting_screen.dart';
 import 'screens/attendance_tab.dart';
 import 'screens/dashboard_tab.dart';
 import 'screens/dpr_tab.dart';
@@ -98,18 +99,53 @@ class _MinnalStaffAppState extends State<MinnalStaffApp> {
     final headerSubtitle = isAdmin ? 'ADMIN ERP' : (isManager ? 'SITE MANAGER ERP' : 'STAFF ERP');
     final fullName = widget.api.currentUser?['fullName']?.toString() ?? 'User';
 
-    final navItems = <Map<String, dynamic>>[
-      {'label': 'Dashboard', 'icon': Icons.dashboard_outlined},
-      {'label': 'Enquiries', 'icon': Icons.inbox_outlined},
-      {'label': 'Customers', 'icon': Icons.people_outline},
-      {'label': 'Quotations', 'icon': Icons.description_outlined},
-      {'label': 'Sites', 'icon': Icons.apartment_outlined},
-      {'label': 'Site Reports (DPR)', 'icon': Icons.assignment_outlined},
-      {'label': 'Materials & Stock', 'icon': Icons.inventory_2_outlined},
-      {'label': 'Employees', 'icon': Icons.engineering_outlined},
-      {'label': 'Attendance & GPS', 'icon': Icons.location_on_outlined},
-      {'label': 'Users & Roles', 'icon': Icons.verified_user_outlined},
-      {'label': 'Project Reels', 'icon': Icons.video_library_outlined},
+    final navGroups = <Map<String, dynamic>>[
+      {
+        'items': [
+          {'index': 0, 'label': 'Dashboard', 'icon': Icons.dashboard_outlined},
+        ],
+      },
+      {
+        'header': 'PROJECTS',
+        'items': [
+          {'index': 4, 'label': 'Projects', 'icon': Icons.apartment_outlined},
+          {'index': 3, 'label': 'Quotations', 'icon': Icons.description_outlined},
+          {'index': 1, 'label': 'Enquiries', 'icon': Icons.inbox_outlined},
+          {'index': 2, 'label': 'Customers', 'icon': Icons.people_outline},
+        ],
+      },
+      {
+        'header': 'PURCHASE & SALES',
+        'items': [
+          {'index': 12, 'label': 'Purchase bills', 'icon': Icons.receipt_long_outlined},
+          {'index': 13, 'label': 'Client bills', 'icon': Icons.request_quote_outlined},
+        ],
+      },
+      {
+        'header': 'MONEY',
+        'items': [
+          {'index': 14, 'label': 'Customer receipts', 'icon': Icons.call_received},
+          {'index': 15, 'label': 'Supplier payments', 'icon': Icons.call_made},
+          {'index': 16, 'label': 'Expenses', 'icon': Icons.currency_rupee},
+          {'index': 17, 'label': 'Other income', 'icon': Icons.savings_outlined},
+        ],
+      },
+      {
+        'header': 'SITE & LABOUR',
+        'items': [
+          {'index': 5, 'label': 'Site Reports (DPR)', 'icon': Icons.assignment_outlined},
+          {'index': 6, 'label': 'Materials & Stock', 'icon': Icons.inventory_2_outlined},
+          {'index': 7, 'label': 'Employees', 'icon': Icons.engineering_outlined},
+          {'index': 8, 'label': 'Attendance & GPS', 'icon': Icons.location_on_outlined},
+        ],
+      },
+      {
+        'header': 'ADMIN',
+        'items': [
+          {'index': 9, 'label': 'Users & Roles', 'icon': Icons.verified_user_outlined},
+          {'index': 10, 'label': 'Project Reels', 'icon': Icons.video_library_outlined},
+        ],
+      },
     ];
 
     Widget buildSidebar(BuildContext? drawerCtx, bool isDrawer) {
@@ -142,34 +178,53 @@ class _MinnalStaffAppState extends State<MinnalStaffApp> {
                 ),
               ),
               Expanded(
-                child: ListView.builder(
+                child: ListView(
                   padding: const EdgeInsets.all(10),
-                  itemCount: navItems.length,
-                  itemBuilder: (_, idx) {
-                    final item = navItems[idx];
-                    final active = _selectedIndex == idx;
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 4),
-                      decoration: BoxDecoration(
-                        color: active ? const Color(0xFFB86628).withValues(alpha: 0.22) : Colors.transparent,
-                        borderRadius: BorderRadius.circular(10),
-                        border: active ? const Border(left: BorderSide(color: Color(0xFFF59E0B), width: 3)) : null,
-                      ),
-                      child: ListTile(
-                        dense: true,
-                        leading: Icon(item['icon'] as IconData, color: active ? const Color(0xFFF59E0B) : Colors.white60, size: 20),
-                        title: Text(
-                          item['label'] as String,
-                          style: TextStyle(
-                            color: active ? const Color(0xFFF59E0B) : Colors.white70,
-                            fontSize: 13,
-                            fontWeight: active ? FontWeight.bold : FontWeight.w500,
+                  children: navGroups.expand((grp) {
+                    final header = grp['header'] as String?;
+                    final items = grp['items'] as List<Map<String, dynamic>>;
+                    return [
+                      if (header != null)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+                          child: Text(
+                            header,
+                            style: const TextStyle(
+                              color: Colors.white38,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1.0,
+                            ),
                           ),
                         ),
-                        onTap: () => _selectSection(idx, closeDrawer: isDrawer, drawerCtx: drawerCtx),
-                      ),
-                    );
-                  },
+                      ...items.map((item) {
+                        final idx = item['index'] as int;
+                        final active = _selectedIndex == idx;
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 2),
+                          decoration: BoxDecoration(
+                            color: active ? const Color(0xFFB86628).withValues(alpha: 0.22) : Colors.transparent,
+                            borderRadius: BorderRadius.circular(10),
+                            border: active ? const Border(left: BorderSide(color: Color(0xFFF59E0B), width: 3)) : null,
+                          ),
+                          child: ListTile(
+                            dense: true,
+                            visualDensity: const VisualDensity(vertical: -1),
+                            leading: Icon(item['icon'] as IconData, color: active ? const Color(0xFFF59E0B) : Colors.white60, size: 19),
+                            title: Text(
+                              item['label'] as String,
+                              style: TextStyle(
+                                color: active ? const Color(0xFFF59E0B) : Colors.white70,
+                                fontSize: 13,
+                                fontWeight: active ? FontWeight.bold : FontWeight.w500,
+                              ),
+                            ),
+                            onTap: () => _selectSection(idx, closeDrawer: isDrawer, drawerCtx: drawerCtx),
+                          ),
+                        );
+                      }),
+                    ];
+                  }).toList(),
                 ),
               ),
               Container(
@@ -215,6 +270,12 @@ class _MinnalStaffAppState extends State<MinnalStaffApp> {
       UsersScreen(api: widget.api),
       ReelsAdminScreen(api: widget.api),
       MoreAdminTab(api: widget.api),
+      AccountingScreen(api: widget.api, mode: 'PURCHASE_BILL'),
+      AccountingScreen(api: widget.api, mode: 'CLIENT_BILL'),
+      AccountingScreen(api: widget.api, mode: 'CUSTOMER_RECEIPT'),
+      AccountingScreen(api: widget.api, mode: 'SUPPLIER_PAYMENT'),
+      AccountingScreen(api: widget.api, mode: 'EXPENSE'),
+      AccountingScreen(api: widget.api, mode: 'OTHER_INCOME'),
     ];
 
     return MaterialApp(

@@ -16,6 +16,7 @@ export function DashboardPage() {
   const qc = useQueryClient();
   const { data: enquiries } = useQuery({ queryKey: ['enquiries'], queryFn: cmsApi.listEnquiries });
   const { data: projects } = useQuery({ queryKey: ['projects'], queryFn: cmsApi.listProjects });
+  const { data: customers } = useQuery({ queryKey: ['customers'], queryFn: cmsApi.listCustomers });
   const { data: quotations } = useQuery({ queryKey: ['quotations'], queryFn: cmsApi.listQuotations });
   const { data: reports } = useQuery({ queryKey: ['site-reports'], queryFn: cmsApi.listSiteReports });
   const { data: issues } = useQuery({ queryKey: ['site-issues'], queryFn: cmsApi.listSiteIssues });
@@ -229,50 +230,99 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* Running Sites — Money & Status */}
+      {/* Open projects — Financial Table */}
       <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
-        <div className="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-emerald-700 to-teal-800 text-white flex items-center justify-between gap-2">
-          <h2 className="font-semibold text-sm truncate">Running Sites — Payments &amp; Expenses</h2>
-          <Link to="/sites" className="text-xs font-semibold text-amber-300 hover:underline flex items-center gap-1 shrink-0 whitespace-nowrap">
+        <div className="px-4 sm:px-5 py-4 border-b border-stone-100 flex items-center justify-between gap-2">
+          <h2 className="font-bold text-base text-stone-900">Open projects</h2>
+          <Link to="/sites" className="text-xs font-semibold text-[#B86628] hover:underline flex items-center gap-1 shrink-0 whitespace-nowrap">
             Manage Sites <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
-        <div className="divide-y divide-stone-100">
-          {!finance?.sites.length ? (
-            <div className="p-7 text-center text-sm text-stone-500">
-              No running sites yet. Add a site from the Sites menu.
-            </div>
-          ) : (
-            finance.sites.slice(0, 5).map((s) => (
-              <Link
-                key={s.projectId}
-                to="/sites"
-                className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 hover:bg-stone-50 transition-colors"
-              >
-                <div>
-                  <p className="text-sm font-bold text-stone-900">{s.projectName}</p>
-                  <p className="text-xs text-stone-500 mt-0.5">
-                    Full Amount: <span className="font-semibold text-stone-800">₹{s.contractValue.toLocaleString()}</span>
-                  </p>
-                </div>
-                <div className="grid grid-cols-3 gap-2 text-xs w-full lg:w-auto">
-                  <div className="px-2.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200/80">
-                    <div className="text-[10px] uppercase font-bold text-emerald-700">Paid</div>
-                    <div className="font-bold text-emerald-900 truncate">₹{s.totalPaidByCustomer.toLocaleString()}</div>
-                  </div>
-                  <div className="px-2.5 py-2 rounded-xl bg-amber-50 border border-amber-200/80">
-                    <div className="text-[10px] uppercase font-bold text-amber-700">Balance</div>
-                    <div className="font-bold text-amber-900 truncate">₹{s.balancePending.toLocaleString()}</div>
-                  </div>
-                  <div className="px-2.5 py-2 rounded-xl bg-rose-50 border border-rose-200/80">
-                    <div className="text-[10px] uppercase font-bold text-rose-700">Spent</div>
-                    <div className="font-bold text-rose-900 truncate">₹{s.totalExpenses.toLocaleString()}</div>
-                  </div>
-                </div>
-              </Link>
-            ))
-          )}
-        </div>
+        {!finance?.sites.length ? (
+          <div className="p-7 text-center text-sm text-stone-500">
+            No running sites yet. Add a site from the Sites menu.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse min-w-[760px]">
+              <thead>
+                <tr className="border-b border-stone-100 text-[12px] font-medium text-stone-500 bg-stone-50/50">
+                  <th className="py-3 px-4 sm:px-5">Project</th>
+                  <th className="py-3 px-3">Client</th>
+                  <th className="py-3 px-3 text-right">Contract</th>
+                  <th className="py-3 px-3 text-right">Received</th>
+                  <th className="py-3 px-3 text-right">Cost so far</th>
+                  <th className="py-3 px-3 text-right">Received − cost</th>
+                  <th className="py-3 px-4 sm:px-5 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100 text-[13px]">
+                {finance.sites.map((s) => {
+                  const meta = projects?.content.find((p) => p.id === s.projectId);
+                  const clientName = meta?.customerId
+                    ? customers?.content.find((c) => c.id === meta.customerId)?.name
+                    : undefined;
+                  const contract = Number(s.contractValue || 0);
+                  const received = Number(s.totalPaidByCustomer || 0);
+                  const cost = Number(s.totalExpenses || 0);
+                  const net = received - cost;
+                  const pct = contract > 0 ? Math.min(100, (received / contract) * 100) : 0;
+                  const subParts = [meta?.projectCode, meta?.city].filter(Boolean);
+                  const fmtInr = (v: number) =>
+                    v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+                  return (
+                    <tr key={s.projectId} className="hover:bg-stone-50/80 transition-colors">
+                      <td className="py-3.5 px-4 sm:px-5 align-top">
+                        <Link to="/sites" className="font-bold text-stone-900 hover:text-[#B86628] uppercase tracking-tight block">
+                          {s.projectName}
+                        </Link>
+                        {subParts.length > 0 && (
+                          <span className="text-[11px] text-stone-500 mt-0.5 block">
+                            {subParts.join(' · ')}
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-3 align-top text-stone-700 font-medium">
+                        {clientName || '—'}
+                      </td>
+                      <td className="py-3.5 px-3 align-top text-right tabular-nums">
+                        {contract > 0 ? (
+                          <div className="inline-flex flex-col items-end min-w-[110px]">
+                            <span className="font-medium text-stone-900">₹{fmtInr(contract)}</span>
+                            <div className="w-full h-1.5 bg-stone-100 rounded-full overflow-hidden mt-1.5">
+                              <div
+                                className="h-full bg-sky-500 rounded-full"
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                            <span className="text-[10px] text-stone-400 mt-0.5">{pct.toFixed(1)}%</span>
+                          </div>
+                        ) : (
+                          <span className="text-stone-400 text-xs">not set</span>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-3 align-top text-right tabular-nums text-stone-800">
+                        ₹{fmtInr(received)}
+                      </td>
+                      <td className="py-3.5 px-3 align-top text-right tabular-nums text-stone-800">
+                        ₹{fmtInr(cost)}
+                      </td>
+                      <td className={`py-3.5 px-3 align-top text-right tabular-nums font-bold ${net < 0 ? 'text-rose-600' : 'text-stone-900'}`}>
+                        {net < 0 ? `-₹${fmtInr(Math.abs(net))}` : `₹${fmtInr(net)}`}
+                      </td>
+                      <td className="py-3.5 px-4 sm:px-5 align-top text-right">
+                        <span className="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          {meta?.status || 'Open'}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

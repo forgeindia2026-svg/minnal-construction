@@ -16,6 +16,8 @@ class _DashboardTabState extends State<DashboardTab> {
   Map<String, dynamic>? _finance;
   List<dynamic> _enquiries = [];
   List<dynamic> _pendingReports = [];
+  List<dynamic> _projects = [];
+  List<dynamic> _customers = [];
   int _quoteCount = 0;
   int _siteCount = 0;
   bool _loading = true;
@@ -37,12 +39,15 @@ class _DashboardTabState extends State<DashboardTab> {
       final enqs = await widget.api.listEnquiries().catchError((_) => <dynamic>[]);
       final qts = await widget.api.listQuotations().catchError((_) => <dynamic>[]);
       final projs = await widget.api.listProjects().catchError((_) => <dynamic>[]);
+      final custs = await widget.api.listCustomers().catchError((_) => <dynamic>[]);
       final dprs = await widget.api.listSiteReports().catchError((_) => <dynamic>[]);
       if (mounted) {
         setState(() {
           _finance = f;
           _enquiries = enqs;
           _quoteCount = qts.length;
+          _projects = projs;
+          _customers = custs;
           _siteCount = projs.length;
           _pendingReports = dprs.where((r) => (r as Map<String, dynamic>)['status'] == 'SUBMITTED').toList();
         });
@@ -241,45 +246,172 @@ class _DashboardTabState extends State<DashboardTab> {
 
           const SizedBox(height: 16),
 
-          // Running Sites — Payments & Expenses
-          _sectionCard(
-            title: 'Running Sites — Payments & Expenses',
-            actionLabel: 'Manage Sites →',
-            onAction: () => widget.onNavigateIndex(4),
-            colors: const [Color(0xFF047857), Color(0xFF115E59)],
-            child: sites.isEmpty
-                ? const Padding(
-                    padding: EdgeInsets.all(20),
-                    child: Text('No running sites yet.', textAlign: TextAlign.center),
-                  )
-                : Column(
-                    children: sites.take(5).map((s) {
-                      final site = s as Map<String, dynamic>;
-                      return InkWell(
+          // Open projects — Financial Table
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: Colors.black12),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Open projects', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                      GestureDetector(
                         onTap: () => widget.onNavigateIndex(4),
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(site['projectName'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                              Text('Full Amount: ${_inr(site['contractValue'])}', style: const TextStyle(fontSize: 11, color: Colors.black54)),
-                              const SizedBox(height: 8),
-                              Row(
+                        child: const Text('Manage Sites →', style: TextStyle(color: Color(0xFFB86628), fontWeight: FontWeight.bold, fontSize: 12)),
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1),
+                if (sites.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Text('No running sites yet.', textAlign: TextAlign.center, style: TextStyle(color: Colors.black54)),
+                  )
+                else
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: DataTable(
+                      showCheckboxColumn: false,
+                      headingRowHeight: 40,
+                      dataRowMinHeight: 54,
+                      dataRowMaxHeight: 68,
+                      columnSpacing: 20,
+                      horizontalMargin: 16,
+                      headingRowColor: WidgetStateProperty.all(const Color(0xFFFAF9F7)),
+                      columns: const [
+                        DataColumn(label: Text('Project', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.black54))),
+                        DataColumn(label: Text('Client', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.black54))),
+                        DataColumn(label: Text('Contract', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.black54)), numeric: true),
+                        DataColumn(label: Text('Received', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.black54)), numeric: true),
+                        DataColumn(label: Text('Cost so far', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.black54)), numeric: true),
+                        DataColumn(label: Text('Received − cost', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.black54)), numeric: true),
+                        DataColumn(label: Text('Status', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.black54))),
+                      ],
+                      rows: sites.map((s) {
+                        final site = s as Map<String, dynamic>;
+                        final pid = site['projectId'];
+                        Map<String, dynamic>? meta;
+                        for (final p in _projects) {
+                          final pm = p as Map<String, dynamic>;
+                          if (pm['id'] == pid) {
+                            meta = pm;
+                            break;
+                          }
+                        }
+                        final contract = ((site['contractValue'] as num?) ?? 0).toDouble();
+                        final received = ((site['totalPaidByCustomer'] as num?) ?? 0).toDouble();
+                        final cost = ((site['totalExpenses'] as num?) ?? 0).toDouble();
+                        final net = received - cost;
+                        final pct = contract > 0 ? ((received / contract) * 100).clamp(0, 100).toDouble() : 0.0;
+                        final cityOrLoc = (meta?['city'] ?? meta?['location'] ?? '').toString();
+                        final subParts = [
+                          if ((meta?['projectCode'] ?? '').toString().isNotEmpty) meta!['projectCode'].toString(),
+                          if (cityOrLoc.isNotEmpty) cityOrLoc,
+                        ];
+                        String clientName = '—';
+                        final cid = meta?['customerId'];
+                        if (cid != null) {
+                          for (final c in _customers) {
+                            final cm = c as Map<String, dynamic>;
+                            if (cm['id'] == cid) {
+                              clientName = (cm['name'] ?? '—').toString();
+                              break;
+                            }
+                          }
+                        }
+                        final statusText = (meta?['status'] ?? 'Open').toString();
+
+                        return DataRow(
+                          onSelectChanged: (_) => widget.onNavigateIndex(4),
+                          cells: [
+                            DataCell(
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  _miniBadge('Paid', _inr(site['totalPaidByCustomer']), Colors.green),
-                                  const SizedBox(width: 8),
-                                  _miniBadge('Balance', _inr(site['balancePending']), Colors.amber),
-                                  const SizedBox(width: 8),
-                                  _miniBadge('Spent', _inr(site['totalExpenses']), Colors.red),
+                                  Text(
+                                    (site['projectName'] ?? '').toString().toUpperCase(),
+                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                                  ),
+                                  if (subParts.isNotEmpty)
+                                    Text(
+                                      subParts.join(' · '),
+                                      style: const TextStyle(fontSize: 10, color: Colors.black54),
+                                    ),
                                 ],
                               ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }).toList(),
+                            ),
+                            DataCell(
+                              Text(
+                                clientName,
+                                style: const TextStyle(fontSize: 12, color: Colors.black87),
+                              ),
+                            ),
+                            DataCell(
+                              contract > 0
+                                  ? SizedBox(
+                                      width: 108,
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.end,
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Text(_inr(contract), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                                          const SizedBox(height: 4),
+                                          ClipRRect(
+                                            borderRadius: BorderRadius.circular(4),
+                                            child: LinearProgressIndicator(
+                                              value: pct / 100,
+                                              minHeight: 5,
+                                              backgroundColor: const Color(0xFFF1F5F9),
+                                              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF0EA5E9)),
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text('${pct.toStringAsFixed(1)}%', style: const TextStyle(fontSize: 9, color: Colors.black45)),
+                                        ],
+                                      ),
+                                    )
+                                  : const Text('not set', style: TextStyle(fontSize: 11, color: Colors.black45)),
+                            ),
+                            DataCell(Text(_inr(received), style: const TextStyle(fontSize: 12))),
+                            DataCell(Text(_inr(cost), style: const TextStyle(fontSize: 12))),
+                            DataCell(
+                              Text(
+                                net < 0 ? '-${_inr(net.abs())}' : _inr(net),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: net < 0 ? Colors.red.shade700 : Colors.black87,
+                                ),
+                              ),
+                            ),
+                            DataCell(
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFECFDF5),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(color: const Color(0xFFA7F3D0)),
+                                ),
+                                child: Text(statusText, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Color(0xFF047857))),
+                              ),
+                            ),
+                          ],
+                        );
+                      }).toList(),
+                    ),
                   ),
+              ],
+            ),
           ),
         ],
       ),
@@ -372,29 +504,6 @@ class _DashboardTabState extends State<DashboardTab> {
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(10)),
               child: Icon(icon, color: Colors.white, size: 20),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _miniBadge(String label, String val, MaterialColor color) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        decoration: BoxDecoration(
-          color: color.shade50,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: color.shade200),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: color.shade700)),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(val, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: color.shade900)),
             ),
           ],
         ),

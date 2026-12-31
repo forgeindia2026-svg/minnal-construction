@@ -7,6 +7,7 @@ const NAV_LINKS = [
   { to: '/about', label: 'About Us' },
   { to: '/services', label: 'Services' },
   { to: '/projects', label: 'Projects' },
+  { to: '/reels', label: 'Reels & Gallery' },
   { to: '/contact', label: 'Contact' },
 ];
 
@@ -19,10 +20,10 @@ export function PublicLayout() {
       <div className="bg-stone-950 text-stone-300 text-xs py-2 border-b border-stone-800 hidden sm:block">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between">
           <div className="flex items-center gap-6">
-            <span className="flex items-center gap-1.5"><Phone className="w-3.5 h-3.5 text-amber-400" /> +91 98765 43210</span>
-            <span className="flex items-center gap-1.5"><Mail className="w-3.5 h-3.5 text-amber-400" /> hello@minnalconstructions.in</span>
+            <span className="flex items-center gap-1.5"><Phone className="w-3.5 h-3.5 text-amber-400" /> +91 99448 42629</span>
+            <span className="flex items-center gap-1.5"><Mail className="w-3.5 h-3.5 text-amber-400" /> minnalconstructions@outlook.com</span>
           </div>
-          <span>Mon – Sat: 9:00 AM – 6:30 PM • Chennai, India</span>
+          <span>Mon – Sat: 9:00 AM – 6:30 PM • Krishnagiri, India</span>
         </div>
       </div>
 

@@ -9,6 +9,7 @@ import { EnquiryPage } from './pages/EnquiryPage';
 import { HomePage } from './pages/HomePage';
 import { ProjectDetailPage } from './pages/ProjectDetailPage';
 import { ProjectsPage } from './pages/ProjectsPage';
+import { ReelsPage } from './pages/ReelsPage';
 import { ServicesPage } from './pages/ServicesPage';
 
 const queryClient = new QueryClient();
@@ -63,6 +64,7 @@ export function App() {
             <Route path="/services" element={<ServicesPage />} />
             <Route path="/projects" element={<ProjectsPage />} />
             <Route path="/projects/:slug" element={<ProjectDetailPage />} />
+            <Route path="/reels" element={<ReelsPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/quote" element={<EnquiryPage />} />
             <Route path="/track" element={<CustomerPortalPage />} />

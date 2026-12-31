@@ -14,6 +14,7 @@ import { Link } from 'react-router-dom';
 import { CostEstimator } from '../components/CostEstimator';
 import { FaqSection } from '../components/FaqSection';
 import { HeroSlider } from '../components/HeroSlider';
+import { HomeContactSection } from '../components/HomeContactSection';
 import { PackagesSection } from '../components/PackagesSection';
 import { ReelsSection } from '../components/ReelsSection';
 import { WorkStepsSection } from '../components/WorkStepsSection';
@@ -340,6 +341,9 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Contact Us & Send an Enquiry */}
+      <HomeContactSection />
 
       {/* Frequently Asked Questions */}
       <FaqSection />

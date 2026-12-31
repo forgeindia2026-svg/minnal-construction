@@ -56,7 +56,13 @@ public class CustomerPortalController {
 
     @GetMapping("/public/portal/photos/{photoId}")
     public ResponseEntity<Resource> getApprovedPhoto(@PathVariable UUID photoId) throws IOException {
-        Path path = portalService.getApprovedReportPhotoPath(photoId);
+        String stored = portalService.getApprovedReportPhotoStoredPath(photoId);
+        if (stored.startsWith("http")) {
+            return ResponseEntity.status(org.springframework.http.HttpStatus.FOUND)
+                    .location(java.net.URI.create(stored))
+                    .build();
+        }
+        Path path = java.nio.file.Paths.get(stored);
         Resource resource = new UrlResource(path.toUri());
         String contentType = Files.probeContentType(path);
         return ResponseEntity.ok()

@@ -3,6 +3,7 @@ package com.construction.cms.website.controller;
 import com.construction.cms.common.exception.ApiException;
 import com.construction.cms.common.response.ApiResponse;
 import com.construction.cms.common.security.UserPrincipal;
+import com.construction.cms.common.storage.CloudinaryStorageService;
 import com.construction.cms.website.entity.PortfolioReel;
 import com.construction.cms.website.entity.PortfolioReelComment;
 import com.construction.cms.website.repository.PortfolioReelCommentRepository;
@@ -36,13 +37,16 @@ public class PortfolioReelController {
 
     private final PortfolioReelRepository reelRepository;
     private final PortfolioReelCommentRepository commentRepository;
+    private final CloudinaryStorageService cloudinary;
 
     public PortfolioReelController(
             PortfolioReelRepository reelRepository,
-            PortfolioReelCommentRepository commentRepository
+            PortfolioReelCommentRepository commentRepository,
+            CloudinaryStorageService cloudinary
     ) {
         this.reelRepository = reelRepository;
         this.commentRepository = commentRepository;
+        this.cloudinary = cloudinary;
     }
 
     @GetMapping("/public/reels")
@@ -57,7 +61,12 @@ public class PortfolioReelController {
     ) throws IOException {
         PortfolioReel reel = reelRepository.findById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Reel not found"));
-        Path path = Paths.get(reel.getFilePath());
+        String stored = reel.getFilePath();
+        if (stored != null && stored.startsWith("http")) {
+            String targetUrl = download ? stored.replace("/upload/", "/upload/fl_attachment/") : stored;
+            return ResponseEntity.status(HttpStatus.FOUND).location(java.net.URI.create(targetUrl)).build();
+        }
+        Path path = Paths.get(stored);
         if (!Files.exists(path)) {
             throw new ApiException(HttpStatus.NOT_FOUND, "Media file missing");
         }
@@ -138,14 +147,20 @@ public class PortfolioReelController {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Upload MP4/WEBM/MOV video or JPEG/PNG/WEBP image");
         }
 
-        Files.createDirectories(REELS_ROOT);
-        String ext = ct.contains("mp4") ? ".mp4"
-                : ct.contains("webm") ? ".webm"
-                : ct.contains("quicktime") ? ".mov"
-                : ct.contains("png") ? ".png"
-                : ct.contains("webp") ? ".webp" : ".jpg";
-        Path target = REELS_ROOT.resolve(UUID.randomUUID() + ext);
-        Files.copy(file.getInputStream(), target);
+        String storedPath;
+        if (cloudinary.isEnabled()) {
+            storedPath = cloudinary.upload(file, "minnal/reels");
+        } else {
+            Files.createDirectories(REELS_ROOT);
+            String ext = ct.contains("mp4") ? ".mp4"
+                    : ct.contains("webm") ? ".webm"
+                    : ct.contains("quicktime") ? ".mov"
+                    : ct.contains("png") ? ".png"
+                    : ct.contains("webp") ? ".webp" : ".jpg";
+            Path target = REELS_ROOT.resolve(UUID.randomUUID() + ext);
+            Files.copy(file.getInputStream(), target);
+            storedPath = target.toString();
+        }
 
         PortfolioReel reel = new PortfolioReel();
         reel.setCompanyId(principal.getCompanyId());
@@ -154,7 +169,7 @@ public class PortfolioReelController {
         reel.setCategory(category);
         reel.setCaption(caption != null ? caption.trim() : null);
         reel.setMediaType(VIDEO_MIME.contains(ct) ? "VIDEO" : "IMAGE");
-        reel.setFilePath(target.toString());
+        reel.setFilePath(storedPath);
         reel.setMimeType(ct);
         reel.setPublished(true);
         return ApiResponse.ok("Reel uploaded", reelRepository.save(reel));
@@ -168,7 +183,9 @@ public class PortfolioReelController {
     ) throws IOException {
         PortfolioReel reel = reelRepository.findByIdAndCompanyId(id, principal.getCompanyId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Reel not found"));
-        Files.deleteIfExists(Paths.get(reel.getFilePath()));
+        if (reel.getFilePath() != null && !reel.getFilePath().startsWith("http")) {
+            Files.deleteIfExists(Paths.get(reel.getFilePath()));
+        }
         reelRepository.delete(reel);
         return ApiResponse.ok("Reel deleted", null);
     }

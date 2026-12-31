@@ -112,16 +112,19 @@ public class CustomerPortalService {
     }
 
     @Transactional(readOnly = true)
-    public Path getApprovedReportPhotoPath(UUID photoId) {
+    public String getApprovedReportPhotoStoredPath(UUID photoId) {
         SiteReportPhoto photo = photoRepository.findById(photoId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Photo not found"));
         reportRepository.findById(photo.getSiteReportId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Report not found"));
+        if (photo.getStoredPath() != null && photo.getStoredPath().startsWith("http")) {
+            return photo.getStoredPath();
+        }
         Path path = Paths.get(photo.getStoredPath());
         if (!Files.exists(path)) {
             throw new ApiException(HttpStatus.NOT_FOUND, "Photo file missing");
         }
-        return path;
+        return photo.getStoredPath();
     }
 
     private CustomerPortalResponse buildPortalResponse(Project project, Customer customer) {

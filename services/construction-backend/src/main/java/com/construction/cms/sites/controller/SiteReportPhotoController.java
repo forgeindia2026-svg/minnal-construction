@@ -3,6 +3,7 @@ package com.construction.cms.sites.controller;
 import com.construction.cms.common.exception.ApiException;
 import com.construction.cms.common.response.ApiResponse;
 import com.construction.cms.common.security.UserPrincipal;
+import com.construction.cms.common.storage.CloudinaryStorageService;
 import com.construction.cms.portal.service.SiteNotificationService;
 import com.construction.cms.sites.entity.SiteReport;
 import com.construction.cms.sites.entity.SiteReportPhoto;
@@ -36,15 +37,18 @@ public class SiteReportPhotoController {
     private final SiteReportPhotoRepository photoRepo;
     private final SiteOperationsService siteService;
     private final SiteNotificationService notificationService;
+    private final CloudinaryStorageService cloudinary;
 
     public SiteReportPhotoController(
             SiteReportPhotoRepository photoRepo,
             SiteOperationsService siteService,
-            SiteNotificationService notificationService
+            SiteNotificationService notificationService,
+            CloudinaryStorageService cloudinary
     ) {
         this.photoRepo = photoRepo;
         this.siteService = siteService;
         this.notificationService = notificationService;
+        this.cloudinary = cloudinary;
     }
 
     @GetMapping("/site-reports/{reportId}/photos")
@@ -77,17 +81,23 @@ public class SiteReportPhotoController {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Only JPEG, PNG, or WEBP images are allowed");
         }
 
-        Files.createDirectories(UPLOAD_ROOT);
         String ext = contentType.equals("image/png") ? ".png" : contentType.equals("image/webp") ? ".webp" : ".jpg";
         String storedName = UUID.randomUUID() + ext;
-        Path target = UPLOAD_ROOT.resolve(storedName);
-        Files.copy(file.getInputStream(), target);
+        String storedPath;
+        if (cloudinary.isEnabled()) {
+            storedPath = cloudinary.upload(file, "minnal/site-photos");
+        } else {
+            Files.createDirectories(UPLOAD_ROOT);
+            Path target = UPLOAD_ROOT.resolve(storedName);
+            Files.copy(file.getInputStream(), target);
+            storedPath = target.toString();
+        }
 
         SiteReportPhoto photo = new SiteReportPhoto();
         photo.setCompanyId(principal.getCompanyId());
         photo.setSiteReportId(reportId);
         photo.setFileName(file.getOriginalFilename() != null ? file.getOriginalFilename() : storedName);
-        photo.setStoredPath(target.toString());
+        photo.setStoredPath(storedPath);
         photo.setMimeType(contentType);
         photo.setFileSize(file.getSize());
         photo.setCaption(caption);
@@ -111,6 +121,9 @@ public class SiteReportPhotoController {
         SiteReportPhoto photo = photoRepo.findByIdAndCompanyId(photoId, principal.getCompanyId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Photo not found"));
 
+        if (photo.getStoredPath() != null && photo.getStoredPath().startsWith("http")) {
+            return ResponseEntity.status(HttpStatus.FOUND).location(java.net.URI.create(photo.getStoredPath())).build();
+        }
         Path path = Paths.get(photo.getStoredPath());
         if (!Files.exists(path)) {
             throw new ApiException(HttpStatus.NOT_FOUND, "Photo file missing on disk");

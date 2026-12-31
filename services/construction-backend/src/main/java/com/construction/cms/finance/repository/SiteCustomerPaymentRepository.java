@@ -11,6 +11,7 @@ import java.util.UUID;
 
 public interface SiteCustomerPaymentRepository extends JpaRepository<SiteCustomerPayment, UUID> {
     List<SiteCustomerPayment> findByCompanyIdAndProjectIdOrderByPaymentDateDescCreatedAtDesc(UUID companyId, UUID projectId);
+    List<SiteCustomerPayment> findByCompanyIdOrderByPaymentDateDescCreatedAtDesc(UUID companyId);
 
     @Query("SELECT COALESCE(SUM(p.amount), 0) FROM SiteCustomerPayment p WHERE p.companyId = :companyId AND p.projectId = :projectId")
     BigDecimal sumAmountByCompanyAndProject(@Param("companyId") UUID companyId, @Param("projectId") UUID projectId);

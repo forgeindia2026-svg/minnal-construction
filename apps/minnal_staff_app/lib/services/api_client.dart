@@ -171,6 +171,18 @@ class StaffApiClient {
     return (await _decodeOrThrow(res))['data'];
   }
 
+  Future<void> _delete(String path) async {
+    var res = await http
+        .delete(Uri.parse('$baseUrl$path'), headers: _authHeaders)
+        .timeout(const Duration(seconds: 15));
+    if (res.statusCode == 401 && await _tryRefresh()) {
+      res = await http
+          .delete(Uri.parse('$baseUrl$path'), headers: _authHeaders)
+          .timeout(const Duration(seconds: 15));
+    }
+    await _decodeOrThrow(res);
+  }
+
   Future<Map<String, dynamic>> getCompanyFinanceSummary() async {
     return (await _get('/finance/company-summary')) as Map<String, dynamic>;
   }
@@ -194,6 +206,14 @@ class StaffApiClient {
 
   Future<void> recordSiteExpense(String projectId, Map<String, dynamic> payload) async {
     await _post('/projects/$projectId/finance/expenses', payload);
+  }
+
+  Future<Map<String, dynamic>> createProject(Map<String, dynamic> payload) async {
+    return (await _post('/projects', payload)) as Map<String, dynamic>;
+  }
+
+  Future<void> addProjectStage(String projectId, Map<String, dynamic> payload) async {
+    await _post('/projects/$projectId/stages', payload);
   }
 
   Future<Map<String, dynamic>?> getMyActiveAttendance() async {
@@ -396,6 +416,30 @@ class StaffApiClient {
 
   Future<List<dynamic>> listAdminReels() async {
     return (await _get('/admin/website/reels')) as List<dynamic>;
+  }
+
+  Future<List<dynamic>> listAccountingEntries(String type) async {
+    return (await _get('/finance/entries?type=$type')) as List<dynamic>;
+  }
+
+  Future<void> createAccountingEntry(Map<String, dynamic> payload) async {
+    await _post('/finance/entries', payload);
+  }
+
+  Future<void> updateAccountingStatus(String id, String status) async {
+    await _patch('/finance/entries/$id/status', {'status': status});
+  }
+
+  Future<void> deleteAccountingEntry(String id) async {
+    await _delete('/finance/entries/$id');
+  }
+
+  Future<List<dynamic>> listAllCustomerReceipts() async {
+    return (await _get('/finance/customer-receipts')) as List<dynamic>;
+  }
+
+  Future<List<dynamic>> listAllExpenses() async {
+    return (await _get('/finance/expenses')) as List<dynamic>;
   }
 
   Future<void> uploadReel({

@@ -9,6 +9,7 @@ import { DashboardPage } from './features/dashboard/DashboardPage';
 import { EmployeesPage } from './features/employees/EmployeesPage';
 import { EnquiriesPage } from './features/enquiries/EnquiriesPage';
 import { FinancePage } from './features/finance/FinancePage';
+import { AccountingPage } from './features/finance/AccountingPage';
 import { InventoryPage } from './features/inventory/InventoryPage';
 import { ProjectsPage } from './features/projects/ProjectsPage';
 import { QuotationsPage } from './features/quotations/QuotationsPage';
@@ -88,6 +89,12 @@ export function App() {
               <Route path="/site-reports" element={<SiteReportsPage />} />
               <Route path="/inventory" element={<InventoryPage />} />
               <Route path="/finance" element={<FinancePage />} />
+              <Route path="/purchase-bills" element={<AccountingPage mode="PURCHASE_BILL" />} />
+              <Route path="/client-bills" element={<AccountingPage mode="CLIENT_BILL" />} />
+              <Route path="/customer-receipts" element={<AccountingPage mode="CUSTOMER_RECEIPT" />} />
+              <Route path="/supplier-payments" element={<AccountingPage mode="SUPPLIER_PAYMENT" />} />
+              <Route path="/expenses" element={<AccountingPage mode="EXPENSE" />} />
+              <Route path="/other-income" element={<AccountingPage mode="OTHER_INCOME" />} />
               <Route path="/employees" element={<EmployeesPage />} />
               <Route path="/attendance" element={<AttendancePage />} />
               <Route path="/users" element={<UsersPage />} />

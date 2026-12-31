@@ -595,6 +595,74 @@ export const cmsApi = {
     const res = await api.get<ApiEnvelope<CompanyFinanceSummary>>('/finance/company-summary');
     return res.data.data;
   },
+  listAccountingEntries: async (type?: string) => {
+    const res = await api.get<ApiEnvelope<{
+      id: string;
+      projectId?: string;
+      projectName: string;
+      projectCode: string;
+      entryType: string;
+      partyName: string;
+      referenceNo?: string;
+      entryDate: string;
+      amount: number;
+      paymentMode?: string;
+      status: string;
+      notes?: string;
+    }[]>>(type ? `/finance/entries?type=${encodeURIComponent(type)}` : '/finance/entries');
+    return res.data.data;
+  },
+  createAccountingEntry: async (payload: {
+    projectId?: string;
+    entryType: string;
+    partyName: string;
+    referenceNo?: string;
+    entryDate: string;
+    amount: number;
+    paymentMode?: string;
+    status?: string;
+    notes?: string;
+  }) => {
+    const res = await api.post('/finance/entries', payload);
+    return res.data.data;
+  },
+  updateAccountingStatus: async (id: string, status: string) => {
+    const res = await api.patch(`/finance/entries/${id}/status`, { status });
+    return res.data.data;
+  },
+  deleteAccountingEntry: async (id: string) => {
+    const res = await api.delete(`/finance/entries/${id}`);
+    return res.data.data;
+  },
+  listAllCustomerReceipts: async () => {
+    const res = await api.get<ApiEnvelope<{
+      id: string;
+      projectId: string;
+      projectName: string;
+      projectCode: string;
+      amount: number;
+      paymentDate: string;
+      paymentMode: string;
+      referenceNumber?: string;
+      notes?: string;
+    }[]>>('/finance/customer-receipts');
+    return res.data.data;
+  },
+  listAllExpenses: async () => {
+    const res = await api.get<ApiEnvelope<{
+      id: string;
+      projectId: string;
+      projectName: string;
+      projectCode: string;
+      category: string;
+      description: string;
+      amount: number;
+      expenseDate: string;
+      paidTo?: string;
+      paymentMode: string;
+    }[]>>('/finance/expenses');
+    return res.data.data;
+  },
   listRoles: async () => {
     const res = await api.get<ApiEnvelope<RoleItem[]>>('/roles');
     return res.data.data;

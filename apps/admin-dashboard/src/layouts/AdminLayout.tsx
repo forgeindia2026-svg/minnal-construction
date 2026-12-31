@@ -1,6 +1,11 @@
 import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  Building2,
   ClipboardList,
+  Coins,
   FileSpreadsheet,
+  FileText,
   FolderKanban,
   Globe,
   HardHat,
@@ -11,36 +16,88 @@ import {
   MapPin,
   Menu,
   Package,
+  Receipt,
   ShieldCheck,
+  ShoppingCart,
   Users,
+  Wallet,
   X,
 } from 'lucide-react';
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../features/auth/AuthContext';
 
-const NAV_ITEMS = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/enquiries', label: 'Enquiries', icon: Inbox },
-  { to: '/customers', label: 'Customers', icon: Users },
-  { to: '/quotations', label: 'Quotations', icon: FileSpreadsheet },
-  { to: '/sites', label: 'Sites', icon: FolderKanban, permission: 'project.view' },
-  { to: '/site-reports', label: 'Site Reports (DPR)', icon: ClipboardList },
-  { to: '/inventory', label: 'Materials & Stock', icon: Package, permission: 'inventory.view' },
-  { to: '/finance', label: 'Finance', icon: IndianRupee, permission: 'report.finance.view' },
-  { to: '/employees', label: 'Employees', icon: HardHat, permission: 'employee.view' },
-  { to: '/attendance', label: 'Attendance & GPS', icon: MapPin },
-  { to: '/users', label: 'Users & Roles', icon: ShieldCheck, permission: 'user.manage' },
-  { to: '/website-cms', label: 'Website CMS', icon: Globe, permission: 'website.manage' },
+interface NavItem {
+  to: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+  permission?: string;
+}
+
+interface NavGroup {
+  group?: string;
+  groupIcon?: typeof Building2;
+  items: NavItem[];
+}
+
+const NAV_GROUPS: NavGroup[] = [
+  {
+    items: [{ to: '/', label: 'Dashboard', icon: LayoutDashboard }],
+  },
+  {
+    group: 'PROJECTS',
+    groupIcon: Building2,
+    items: [
+      { to: '/projects', label: 'Projects', icon: FolderKanban, permission: 'project.view' },
+      { to: '/quotations', label: 'Quotations', icon: FileSpreadsheet },
+      { to: '/enquiries', label: 'Enquiries', icon: Inbox },
+      { to: '/customers', label: 'Customers', icon: Users },
+    ],
+  },
+  {
+    group: 'PURCHASE & SALES',
+    groupIcon: ShoppingCart,
+    items: [
+      { to: '/purchase-bills', label: 'Purchase bills', icon: Receipt, permission: 'report.finance.view' },
+      { to: '/client-bills', label: 'Client bills', icon: FileText, permission: 'report.finance.view' },
+    ],
+  },
+  {
+    group: 'MONEY',
+    groupIcon: Wallet,
+    items: [
+      { to: '/customer-receipts', label: 'Customer receipts', icon: ArrowDownLeft, permission: 'report.finance.view' },
+      { to: '/supplier-payments', label: 'Supplier payments', icon: ArrowUpRight, permission: 'report.finance.view' },
+      { to: '/expenses', label: 'Expenses', icon: IndianRupee, permission: 'report.finance.view' },
+      { to: '/other-income', label: 'Other income', icon: Coins, permission: 'report.finance.view' },
+      { to: '/finance', label: 'Finance overview', icon: IndianRupee, permission: 'report.finance.view' },
+    ],
+  },
+  {
+    group: 'SITE & LABOUR',
+    groupIcon: HardHat,
+    items: [
+      { to: '/site-reports', label: 'Site Reports (DPR)', icon: ClipboardList },
+      { to: '/inventory', label: 'Materials & Stock', icon: Package, permission: 'inventory.view' },
+      { to: '/employees', label: 'Employees', icon: HardHat, permission: 'employee.view' },
+      { to: '/attendance', label: 'Attendance & GPS', icon: MapPin },
+    ],
+  },
+  {
+    group: 'ADMIN',
+    items: [
+      { to: '/users', label: 'Users & Roles', icon: ShieldCheck, permission: 'user.manage' },
+      { to: '/website-cms', label: 'Website CMS', icon: Globe, permission: 'website.manage' },
+    ],
+  },
 ];
 
 export function AdminLayout() {
   const { user, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const visibleNavItems = NAV_ITEMS.filter(
-    (item) => !item.permission || user?.permissions.includes(item.permission) || user?.roles.includes('SUPER_ADMIN')
-  );
+  const canView = (item: NavItem) =>
+    !item.permission || user?.permissions.includes(item.permission) || user?.roles.includes('SUPER_ADMIN');
 
   const sidebarContent = (
     <>
@@ -70,25 +127,40 @@ export function AdminLayout() {
         </button>
       </div>
 
-      <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-        {visibleNavItems.map(({ to, label, icon: Icon }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={to === '/'}
-            onClick={() => setMobileOpen(false)}
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                isActive
-                  ? 'bg-[#B86628]/20 text-amber-400 border-l-2 border-amber-400'
-                  : 'text-stone-400 hover:bg-stone-800/70 hover:text-white'
-              }`
-            }
-          >
-            <Icon className="w-4 h-4 shrink-0" />
-            <span>{label}</span>
-          </NavLink>
-        ))}
+      <nav className="flex-1 p-3 space-y-4 overflow-y-auto">
+        {NAV_GROUPS.map((grp, idx) => {
+          const items = grp.items.filter(canView);
+          if (items.length === 0) return null;
+          const GrpIcon = grp.groupIcon;
+          return (
+            <div key={grp.group ?? `top-${idx}`} className="space-y-0.5">
+              {grp.group && (
+                <div className="px-3 pt-1 pb-1.5 flex items-center gap-2 text-[10px] font-bold tracking-wider text-stone-500 uppercase">
+                  {GrpIcon && <GrpIcon className="w-3.5 h-3.5 text-stone-500" />}
+                  <span>{grp.group}</span>
+                </div>
+              )}
+              {items.map(({ to, label, icon: Icon }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={to === '/'}
+                  onClick={() => setMobileOpen(false)}
+                  className={({ isActive }) =>
+                    `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                      isActive
+                        ? 'bg-[#B86628]/20 text-amber-400 border-l-2 border-amber-400'
+                        : 'text-stone-400 hover:bg-stone-800/70 hover:text-white'
+                    }`
+                  }
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span>{label}</span>
+                </NavLink>
+              ))}
+            </div>
+          );
+        })}
       </nav>
 
       <div className="p-4 border-t border-stone-800/90 bg-[#141210]">

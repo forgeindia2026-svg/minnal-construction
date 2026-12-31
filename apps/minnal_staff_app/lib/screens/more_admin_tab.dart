@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:video_player/video_player.dart';
 import '../services/api_client.dart';
 import '../widgets/web_video_player.dart';
+import 'accounting_screen.dart';
 
 class MoreAdminTab extends StatelessWidget {
   final StaffApiClient api;
@@ -14,80 +15,149 @@ class MoreAdminTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final modules = [
+    final sections = <Map<String, dynamic>>[
       {
-        'title': 'Employees',
-        'subtitle': 'Site Managers, Engineers, Masons & Salaries',
-        'icon': Icons.engineering,
-        'color': const Color(0xFFB86628),
-        'page': EmployeesScreen(api: api),
+        'header': 'PURCHASE & SALES',
+        'items': [
+          {
+            'title': 'Purchase bills',
+            'subtitle': 'Vendor & material purchase bills',
+            'icon': Icons.receipt_long,
+            'color': const Color(0xFFB86628),
+            'page': AccountingScreen(api: api, mode: 'PURCHASE_BILL'),
+          },
+          {
+            'title': 'Client bills',
+            'subtitle': 'RA bills & invoices raised to clients',
+            'icon': Icons.description_outlined,
+            'color': const Color(0xFF0284C7),
+            'page': AccountingScreen(api: api, mode: 'CLIENT_BILL'),
+          },
+        ],
       },
       {
-        'title': 'Customer Enquiries',
-        'subtitle': 'Leads, Call Status & Follow-ups',
-        'icon': Icons.inbox,
-        'color': const Color(0xFF1D4ED8),
-        'page': EnquiriesScreen(api: api),
+        'header': 'MONEY',
+        'items': [
+          {
+            'title': 'Customer receipts',
+            'subtitle': 'Payments received from customers',
+            'icon': Icons.call_received,
+            'color': const Color(0xFF047857),
+            'page': AccountingScreen(api: api, mode: 'CUSTOMER_RECEIPT'),
+          },
+          {
+            'title': 'Supplier payments',
+            'subtitle': 'Payments made to material suppliers',
+            'icon': Icons.call_made,
+            'color': const Color(0xFFD97706),
+            'page': AccountingScreen(api: api, mode: 'SUPPLIER_PAYMENT'),
+          },
+          {
+            'title': 'Expenses',
+            'subtitle': 'Site & operational expenses',
+            'icon': Icons.currency_rupee,
+            'color': const Color(0xFFDC2626),
+            'page': AccountingScreen(api: api, mode: 'EXPENSE'),
+          },
+          {
+            'title': 'Other income',
+            'subtitle': 'Scrap sales, rent & miscellaneous income',
+            'icon': Icons.savings,
+            'color': const Color(0xFF0D9488),
+            'page': AccountingScreen(api: api, mode: 'OTHER_INCOME'),
+          },
+        ],
       },
       {
-        'title': 'Quotations',
-        'subtitle': 'View Quotes & Convert to Running Site',
-        'icon': Icons.description,
-        'color': const Color(0xFF047857),
-        'page': QuotationsScreen(api: api),
-      },
-      {
-        'title': 'Materials & Stock',
-        'subtitle': 'Cement, Steel, Sand Stock-In & Issue to Site',
-        'icon': Icons.inventory_2,
-        'color': const Color(0xFF7C3AED),
-        'page': MaterialsScreen(api: api),
-      },
-      {
-        'title': 'Customers',
-        'subtitle': 'Client Directory & Add New Customer',
-        'icon': Icons.people,
-        'color': const Color(0xFF0284C7),
-        'page': CustomersScreen(api: api),
-      },
-      {
-        'title': 'Users & Roles',
-        'subtitle': 'Admin & Site Manager Staff Accounts',
-        'icon': Icons.verified_user,
-        'color': const Color(0xFF475569),
-        'page': UsersScreen(api: api),
-      },
-      {
-        'title': 'Project Reels & Videos',
-        'subtitle': 'Upload Project Videos & Photos for Customer App',
-        'icon': Icons.video_library,
-        'color': const Color(0xFFE11D48),
-        'page': ReelsAdminScreen(api: api),
+        'header': 'OPERATIONS & ADMIN',
+        'items': [
+          {
+            'title': 'Employees',
+            'subtitle': 'Site Managers, Engineers, Masons & Salaries',
+            'icon': Icons.engineering,
+            'color': const Color(0xFFB86628),
+            'page': EmployeesScreen(api: api),
+          },
+          {
+            'title': 'Customer Enquiries',
+            'subtitle': 'Leads, Call Status & Follow-ups',
+            'icon': Icons.inbox,
+            'color': const Color(0xFF1D4ED8),
+            'page': EnquiriesScreen(api: api),
+          },
+          {
+            'title': 'Quotations',
+            'subtitle': 'View Quotes & Convert to Running Site',
+            'icon': Icons.description,
+            'color': const Color(0xFF047857),
+            'page': QuotationsScreen(api: api),
+          },
+          {
+            'title': 'Materials & Stock',
+            'subtitle': 'Cement, Steel, Sand Stock-In & Issue to Site',
+            'icon': Icons.inventory_2,
+            'color': const Color(0xFF7C3AED),
+            'page': MaterialsScreen(api: api),
+          },
+          {
+            'title': 'Customers',
+            'subtitle': 'Client Directory & Add New Customer',
+            'icon': Icons.people,
+            'color': const Color(0xFF0284C7),
+            'page': CustomersScreen(api: api),
+          },
+          {
+            'title': 'Users & Roles',
+            'subtitle': 'Admin & Site Manager Staff Accounts',
+            'icon': Icons.verified_user,
+            'color': const Color(0xFF475569),
+            'page': UsersScreen(api: api),
+          },
+          {
+            'title': 'Project Reels & Videos',
+            'subtitle': 'Upload Project Videos & Photos for Customer App',
+            'icon': Icons.video_library,
+            'color': const Color(0xFFE11D48),
+            'page': ReelsAdminScreen(api: api),
+          },
+        ],
       },
     ];
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const Text('Admin & Operations Modules', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        const Text('Admin & Accounting Modules', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
-        ...modules.map((m) {
-          final color = m['color'] as Color;
-          return Card(
-            margin: const EdgeInsets.only(bottom: 12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              leading: CircleAvatar(
-                backgroundColor: color.withValues(alpha: 0.14),
-                child: Icon(m['icon'] as IconData, color: color),
+        ...sections.expand((sec) {
+          final items = sec['items'] as List<Map<String, dynamic>>;
+          return [
+            Padding(
+              padding: const EdgeInsets.only(top: 6, bottom: 8, left: 4),
+              child: Text(
+                sec['header'] as String,
+                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.8, color: Colors.black54),
               ),
-              title: Text(m['title'] as String, style: const TextStyle(fontWeight: FontWeight.bold)),
-              subtitle: Text(m['subtitle'] as String, style: const TextStyle(fontSize: 12)),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => m['page'] as Widget)),
             ),
-          );
+            ...items.map((m) {
+              final color = m['color'] as Color;
+              return Card(
+                margin: const EdgeInsets.only(bottom: 10),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  leading: CircleAvatar(
+                    backgroundColor: color.withValues(alpha: 0.14),
+                    child: Icon(m['icon'] as IconData, color: color),
+                  ),
+                  title: Text(m['title'] as String, style: const TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: Text(m['subtitle'] as String, style: const TextStyle(fontSize: 12)),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => m['page'] as Widget)),
+                ),
+              );
+            }),
+          ];
         }),
       ],
     );

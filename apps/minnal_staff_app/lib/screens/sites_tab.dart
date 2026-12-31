@@ -33,7 +33,7 @@ class _SitesTabState extends State<SitesTab> {
     }
   }
 
-  String _inr(num val) => 'â‚¹${NumberFormat('#,##,###', 'en_IN').format(val.round())}';
+  String _inr(num val) => '\u20B9${NumberFormat('#,##,###', 'en_IN').format(val.round())}';
 
   List<dynamic> get _filteredProjects {
     final q = _search.trim().toLowerCase();
@@ -107,7 +107,7 @@ class _SitesTabState extends State<SitesTab> {
               TextField(
                 controller: amountCtrl,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Amount (â‚¹) *', border: OutlineInputBorder()),
+                decoration: const InputDecoration(labelText: 'Amount (\u20B9) *', border: OutlineInputBorder()),
               ),
               const SizedBox(height: 10),
               TextField(
@@ -287,7 +287,7 @@ class _SitesTabState extends State<SitesTab> {
                     if (loc.isNotEmpty || start.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       Text(
-                        [if (loc.isNotEmpty) 'ðŸ“ $loc', if (start.isNotEmpty) 'Start: $start'].join(' â€¢ '),
+                        [if (loc.isNotEmpty) loc, if (start.isNotEmpty) 'Start: $start'].join(' \u2022 '),
                         style: const TextStyle(fontSize: 12, color: Colors.black54),
                       ),
                     ],

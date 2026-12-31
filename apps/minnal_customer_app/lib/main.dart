@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -16,7 +17,7 @@ void main() async {
   await api.init();
   final prefs = await SharedPreferences.getInstance();
   final savedWebUrl = prefs.getString('cust_web_url') ?? 'http://10.0.2.2:5175';
-  runApp(MinnalCustomerApp(api: api, initialWebUrl: savedWebUrl));
+  runApp(MinnalCustomerApp(api: api, initialWebUrl: savedWebUrl, enableWebView: false));
 }
 
 class MinnalCustomerApp extends StatefulWidget {
@@ -41,7 +42,51 @@ class _MinnalCustomerAppState extends State<MinnalCustomerApp> {
   int _progress = 0;
   bool _hasError = false;
   int _fallbackTab = 0;
+  final List<int> _tabHistory = [0];
   List<dynamic> _alerts = [];
+
+  void _selectTab(int idx) {
+    setState(() {
+      _fallbackTab = idx;
+      if (_tabHistory.isEmpty || _tabHistory.last != idx) {
+        _tabHistory.add(idx);
+      }
+    });
+  }
+
+  Future<void> _handleBack(BuildContext navCtx) async {
+    final nav = Navigator.of(navCtx);
+    if (nav.canPop()) {
+      nav.pop();
+      return;
+    }
+    if (_tabHistory.length > 1) {
+      setState(() {
+        _tabHistory.removeLast();
+        _fallbackTab = _tabHistory.last;
+      });
+      return;
+    }
+    final shouldExit = await showDialog<bool>(
+      context: navCtx,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        title: const Text('Exit App?', style: TextStyle(fontWeight: FontWeight.bold)),
+        content: const Text('Are you sure you want to exit Minnal Constructions?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Stay')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFF181614), foregroundColor: const Color(0xFFFCD34D)),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Exit'),
+          ),
+        ],
+      ),
+    );
+    if (shouldExit == true) {
+      SystemNavigator.pop();
+    }
+  }
 
   @override
   void initState() {
@@ -323,19 +368,43 @@ class _MinnalCustomerAppState extends State<MinnalCustomerApp> {
                   ),
                 ],
               ),
-              body: IndexedStack(
-                index: _fallbackTab,
-                children: [
-                  HomeTab(
-                    api: widget.api,
-                    onNavigateToQuote: () => setState(() => _fallbackTab = 4),
-                    onNavigateToPortal: () => setState(() => _fallbackTab = 3),
-                  ),
-                  ReelsTab(api: widget.api, onRequestQuote: () => setState(() => _fallbackTab = 4)),
-                  PackagesTab(onRequestQuote: () => setState(() => _fallbackTab = 4)),
-                  PortalTab(api: widget.api),
-                  QuoteTab(api: widget.api),
-                ],
+              body: PopScope(
+                canPop: false,
+                onPopInvokedWithResult: (didPop, _) {
+                  if (!didPop) _handleBack(context);
+                },
+                child: Stack(
+                  children: [
+                    IndexedStack(
+                      index: _fallbackTab,
+                      children: [
+                        HomeTab(
+                          api: widget.api,
+                          onNavigateToQuote: () => _selectTab(4),
+                          onNavigateToPortal: () => _selectTab(3),
+                        ),
+                        ReelsTab(api: widget.api, onRequestQuote: () => _selectTab(4)),
+                        PackagesTab(onRequestQuote: () => _selectTab(4)),
+                        PortalTab(api: widget.api),
+                        QuoteTab(api: widget.api),
+                      ],
+                    ),
+                    Positioned(
+                      left: 0,
+                      top: 0,
+                      bottom: 0,
+                      width: 24,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.translucent,
+                        onHorizontalDragEnd: (details) {
+                          if ((details.primaryVelocity ?? 0) > 250) {
+                            _handleBack(context);
+                          }
+                        },
+                      ),
+                    ),
+                  ],
+                ),
               ),
               bottomNavigationBar: Container(
                 decoration: const BoxDecoration(
@@ -346,7 +415,7 @@ class _MinnalCustomerAppState extends State<MinnalCustomerApp> {
                   backgroundColor: Colors.white,
                   indicatorColor: const Color(0xFFF59E0B).withValues(alpha: 0.22),
                   selectedIndex: _fallbackTab,
-                  onDestinationSelected: (i) => setState(() => _fallbackTab = i),
+                  onDestinationSelected: _selectTab,
                   destinations: const [
                     NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home, color: Color(0xFFB86628)), label: 'Home'),
                     NavigationDestination(icon: Icon(Icons.play_circle_outline), selectedIcon: Icon(Icons.play_circle, color: Color(0xFFB86628)), label: 'Reels'),

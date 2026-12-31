@@ -1,4 +1,6 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'screens/attendance_tab.dart';
 import 'screens/dashboard_tab.dart';
 import 'screens/dpr_tab.dart';
@@ -24,19 +26,66 @@ class MinnalStaffApp extends StatefulWidget {
 
 class _MinnalStaffAppState extends State<MinnalStaffApp> {
   int _selectedIndex = 0;
+  final List<int> _tabHistory = [0];
 
   @override
   void initState() {
     super.initState();
     widget.api.onUnauthorized = () {
-      if (mounted) setState(() => _selectedIndex = 0);
+      if (mounted) {
+        setState(() {
+          _selectedIndex = 0;
+          _tabHistory
+            ..clear()
+            ..add(0);
+        });
+      }
     };
   }
 
   void _selectSection(int idx, {bool closeDrawer = false, BuildContext? drawerCtx}) {
-    setState(() => _selectedIndex = idx);
+    setState(() {
+      _selectedIndex = idx;
+      if (_tabHistory.isEmpty || _tabHistory.last != idx) {
+        _tabHistory.add(idx);
+      }
+    });
     if (closeDrawer && drawerCtx != null) {
       Navigator.pop(drawerCtx);
+    }
+  }
+
+  Future<void> _handleBack(BuildContext navCtx) async {
+    final nav = Navigator.of(navCtx);
+    if (nav.canPop()) {
+      nav.pop();
+      return;
+    }
+    if (_tabHistory.length > 1) {
+      setState(() {
+        _tabHistory.removeLast();
+        _selectedIndex = _tabHistory.last;
+      });
+      return;
+    }
+    final shouldExit = await showDialog<bool>(
+      context: navCtx,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        title: const Text('Exit App?', style: TextStyle(fontWeight: FontWeight.bold)),
+        content: const Text('Are you sure you want to exit Minnal Constructions ERP?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Stay')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFF181614), foregroundColor: const Color(0xFFFCD34D)),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Exit'),
+          ),
+        ],
+      ),
+    );
+    if (shouldExit == true) {
+      SystemNavigator.pop();
     }
   }
 
@@ -175,16 +224,32 @@ class _MinnalStaffAppState extends State<MinnalStaffApp> {
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFB86628)),
         scaffoldBackgroundColor: const Color(0xFFF3EFE8),
         useMaterial3: true,
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: {
+            TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+            TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          },
+        ),
       ),
       home: !loggedIn
-          ? LoginScreen(api: widget.api, onLoginSuccess: () => setState(() => _selectedIndex = 0))
+          ? LoginScreen(api: widget.api, onLoginSuccess: () => setState(() {
+                _selectedIndex = 0;
+                _tabHistory
+                  ..clear()
+                  ..add(0);
+              }))
           : LayoutBuilder(
               builder: (ctx, constraints) {
                 final isWide = constraints.maxWidth >= 900;
-                const bottomIndices = [0, 4, 5, 8, 11];
+                const bottomIndices = [0, 4, 5, 8, 10];
                 final activeBottomIdx = bottomIndices.indexOf(_selectedIndex);
-                return Scaffold(
-                  drawer: null,
+                return PopScope(
+                  canPop: false,
+                  onPopInvokedWithResult: (didPop, _) {
+                    if (!didPop) _handleBack(ctx);
+                  },
+                  child: Scaffold(
+                  endDrawer: isWide ? null : Drawer(child: Builder(builder: (dCtx) => buildSidebar(dCtx, true))),
                   bottomNavigationBar: isWide
                       ? null
                       : NavigationBar(
@@ -214,9 +279,9 @@ class _MinnalStaffAppState extends State<MinnalStaffApp> {
                               label: 'Attend',
                             ),
                             NavigationDestination(
-                              icon: Icon(Icons.grid_view_outlined),
-                              selectedIcon: Icon(Icons.grid_view_rounded, color: Color(0xFFB86628)),
-                              label: 'More',
+                              icon: Icon(Icons.video_library_outlined),
+                              selectedIcon: Icon(Icons.video_library, color: Color(0xFFB86628)),
+                              label: 'Reels',
                             ),
                           ],
                         ),
@@ -243,13 +308,12 @@ class _MinnalStaffAppState extends State<MinnalStaffApp> {
                             ],
                           ),
                           actions: [
-                            IconButton(
-                              tooltip: 'Sign Out',
-                              icon: const Icon(Icons.logout, color: Color(0xFFF59E0B), size: 20),
-                              onPressed: () async {
-                                await widget.api.logout();
-                                setState(() => _selectedIndex = 0);
-                              },
+                            Builder(
+                              builder: (bCtx) => IconButton(
+                                tooltip: 'Menu',
+                                icon: const Icon(Icons.menu, color: Colors.white),
+                                onPressed: () => Scaffold.of(bCtx).openEndDrawer(),
+                              ),
                             ),
                           ],
                         ),
@@ -289,12 +353,34 @@ class _MinnalStaffAppState extends State<MinnalStaffApp> {
                                   ],
                                 ),
                               ),
-                            Expanded(child: pages[_selectedIndex]),
+                            Expanded(
+                              child: Stack(
+                                children: [
+                                  pages[_selectedIndex],
+                                  if (!isWide)
+                                    Positioned(
+                                      left: 0,
+                                      top: 0,
+                                      bottom: 0,
+                                      width: 24,
+                                      child: GestureDetector(
+                                        behavior: HitTestBehavior.translucent,
+                                        onHorizontalDragEnd: (details) {
+                                          if ((details.primaryVelocity ?? 0) > 250) {
+                                            _handleBack(ctx);
+                                          }
+                                        },
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
                       ),
                     ],
                   ),
+                ),
                 );
               },
             ),

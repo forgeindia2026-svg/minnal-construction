@@ -126,82 +126,166 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
     final nameCtrl = TextEditingController();
     final phoneCtrl = TextEditingController();
     final salaryCtrl = TextEditingController();
+    final passCtrl = TextEditingController();
     String designation = 'Site Manager';
     String salaryType = 'MONTHLY';
+    bool giveLogin = true;
+    bool hidePass = true;
+    bool saving = false;
+    String? errMsg;
 
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) => Padding(
           padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text('Add Employee', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 12),
-              TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Full Name *', border: OutlineInputBorder())),
-              const SizedBox(height: 10),
-              TextField(controller: phoneCtrl, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Phone *', border: OutlineInputBorder())),
-              const SizedBox(height: 10),
-              DropdownButtonFormField<String>(
-                initialValue: designation,
-                items: const [
-                  'Site Manager',
-                  'Site Engineer',
-                  'Site Supervisor',
-                  'Mason',
-                  'Electrician',
-                  'Plumber',
-                  'Helper / Labour',
-                  'Driver',
-                ].map((d) => DropdownMenuItem(value: d, child: Text(d))).toList(),
-                onChanged: (v) => setSheet(() => designation = v!),
-                decoration: const InputDecoration(labelText: 'Designation', border: OutlineInputBorder()),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: DropdownButtonFormField<String>(
-                      initialValue: salaryType,
-                      items: const [
-                        DropdownMenuItem(value: 'MONTHLY', child: Text('Monthly')),
-                        DropdownMenuItem(value: 'DAILY', child: Text('Daily Wage')),
-                      ],
-                      onChanged: (v) => setSheet(() => salaryType = v!),
-                      decoration: const InputDecoration(labelText: 'Pay Type', border: OutlineInputBorder()),
-                    ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('Add Employee', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 12),
+                if (errMsg != null)
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    margin: const EdgeInsets.only(bottom: 10),
+                    decoration: BoxDecoration(color: Colors.red.shade50, borderRadius: BorderRadius.circular(10)),
+                    child: Text(errMsg!, style: TextStyle(color: Colors.red.shade800, fontSize: 12)),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: TextField(
-                      controller: salaryCtrl,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Amount (₹)', border: OutlineInputBorder()),
+                TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Full Name *', border: OutlineInputBorder())),
+                const SizedBox(height: 10),
+                TextField(controller: phoneCtrl, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Phone *', border: OutlineInputBorder())),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<String>(
+                  initialValue: designation,
+                  items: const [
+                    'Site Manager',
+                    'Site Engineer',
+                    'Site Supervisor',
+                    'Mason',
+                    'Electrician',
+                    'Plumber',
+                    'Helper / Labour',
+                    'Driver',
+                  ].map((d) => DropdownMenuItem(value: d, child: Text(d))).toList(),
+                  onChanged: (v) => setSheet(() {
+                    designation = v!;
+                    giveLogin = designation == 'Site Manager' || designation == 'Site Engineer' || designation == 'Site Supervisor';
+                  }),
+                  decoration: const InputDecoration(labelText: 'Designation', border: OutlineInputBorder()),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: DropdownButtonFormField<String>(
+                        initialValue: salaryType,
+                        items: const [
+                          DropdownMenuItem(value: 'MONTHLY', child: Text('Monthly')),
+                          DropdownMenuItem(value: 'DAILY', child: Text('Daily Wage')),
+                        ],
+                        onChanged: (v) => setSheet(() => salaryType = v!),
+                        decoration: const InputDecoration(labelText: 'Pay Type', border: OutlineInputBorder()),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextField(
+                        controller: salaryCtrl,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(labelText: 'Amount (₹)', border: OutlineInputBorder()),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Give App Login Access', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                  subtitle: const Text('Employee can login using their Phone No & Password', style: TextStyle(fontSize: 11)),
+                  value: giveLogin,
+                  activeThumbColor: const Color(0xFFB86628),
+                  onChanged: (v) => setSheet(() => giveLogin = v),
+                ),
+                if (giveLogin) ...[
+                  TextField(
+                    controller: passCtrl,
+                    obscureText: hidePass,
+                    decoration: InputDecoration(
+                      labelText: 'Login Password (min 8 chars) *',
+                      border: const OutlineInputBorder(),
+                      suffixIcon: IconButton(
+                        icon: Icon(hidePass ? Icons.visibility_off : Icons.visibility),
+                        onPressed: () => setSheet(() => hidePass = !hidePass),
+                      ),
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 14),
-              FilledButton(
-                onPressed: () async {
-                  if (nameCtrl.text.trim().isEmpty || phoneCtrl.text.trim().isEmpty) return;
-                  await widget.api.createEmployee({
-                    'fullName': nameCtrl.text.trim(),
-                    'phone': phoneCtrl.text.trim(),
-                    'designation': designation,
-                    'salaryType': salaryType,
-                    'salaryAmount': double.tryParse(salaryCtrl.text) ?? 0,
-                  });
-                  if (ctx.mounted) Navigator.pop(ctx);
-                  _load();
-                },
-                style: FilledButton.styleFrom(backgroundColor: const Color(0xFF181614)),
-                child: const Text('Save Employee'),
-              ),
-            ],
+                const SizedBox(height: 14),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFF181614),
+                    foregroundColor: const Color(0xFFFCD34D),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                  onPressed: saving
+                      ? null
+                      : () async {
+                          if (nameCtrl.text.trim().isEmpty || phoneCtrl.text.trim().isEmpty) {
+                            setSheet(() => errMsg = 'Full Name and Phone are required.');
+                            return;
+                          }
+                          if (giveLogin && passCtrl.text.trim().length < 8) {
+                            setSheet(() => errMsg = 'Password must be at least 8 characters.');
+                            return;
+                          }
+                          setSheet(() {
+                            saving = true;
+                            errMsg = null;
+                          });
+                          try {
+                            final phone = phoneCtrl.text.trim();
+                            final digits = phone.replaceAll(RegExp(r'\D'), '');
+                            final internalEmail = '${digits.isNotEmpty ? digits : DateTime.now().millisecondsSinceEpoch}@staff.minnal.local';
+                            await widget.api.createEmployee({
+                              'fullName': nameCtrl.text.trim(),
+                              'phone': phone,
+                              'designation': designation,
+                              'salaryType': salaryType,
+                              'salaryAmount': double.tryParse(salaryCtrl.text) ?? 0,
+                            });
+                            if (giveLogin) {
+                              final roleCode = designation == 'Site Manager' ? 'PROJECT_MANAGER' : 'SITE_ENGINEER';
+                              await widget.api.createUser({
+                                'fullName': nameCtrl.text.trim(),
+                                'email': internalEmail,
+                                'phone': phone,
+                                'password': passCtrl.text.trim(),
+                                'roleCodes': [roleCode],
+                              });
+                            }
+                            if (ctx.mounted) Navigator.pop(ctx);
+                            _load();
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(giveLogin ? 'Employee & Login Access created!' : 'Employee added!')),
+                              );
+                            }
+                          } catch (e) {
+                            setSheet(() {
+                              saving = false;
+                              errMsg = e.toString().replaceFirst('Exception: ', '');
+                            });
+                          }
+                        },
+                  child: Text(saving ? 'Saving...' : 'Save Employee'),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -390,6 +390,10 @@ class StaffApiClient {
     return (await _get('/users')) as List<dynamic>;
   }
 
+  Future<void> createUser(Map<String, dynamic> payload) async {
+    await _post('/users', payload);
+  }
+
   Future<List<dynamic>> listAdminReels() async {
     return (await _get('/admin/website/reels')) as List<dynamic>;
   }

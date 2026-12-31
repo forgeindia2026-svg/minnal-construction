@@ -106,11 +106,11 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       TextField(
                         controller: _emailCtrl,
-                        keyboardType: TextInputType.emailAddress,
+                        keyboardType: TextInputType.text,
                         decoration: const InputDecoration(
-                          labelText: 'Email',
+                          labelText: 'Email or Phone Number',
                           border: OutlineInputBorder(),
-                          prefixIcon: Icon(Icons.email_outlined),
+                          prefixIcon: Icon(Icons.person_outline),
                         ),
                       ),
                       const SizedBox(height: 14),

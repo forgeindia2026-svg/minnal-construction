@@ -442,6 +442,22 @@ class StaffApiClient {
     return (await _get('/finance/expenses')) as List<dynamic>;
   }
 
+  Future<List<dynamic>> listErpRecords(String type) async {
+    return (await _get('/erp/records?type=$type')) as List<dynamic>;
+  }
+
+  Future<void> createErpRecord(Map<String, dynamic> payload) async {
+    await _post('/erp/records', payload);
+  }
+
+  Future<void> deleteErpRecord(String id) async {
+    await _delete('/erp/records/$id');
+  }
+
+  Future<Map<String, dynamic>> getErpReport(String reportKey) async {
+    return (await _get('/erp/reports/$reportKey')) as Map<String, dynamic>;
+  }
+
   Future<void> uploadReel({
     required List<int> bytes,
     required String filename,

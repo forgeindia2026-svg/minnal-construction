@@ -663,6 +663,50 @@ export const cmsApi = {
     }[]>>('/finance/expenses');
     return res.data.data;
   },
+  listErpRecords: async (type: string) => {
+    const res = await api.get<ApiEnvelope<{
+      id: string;
+      projectId?: string;
+      projectName: string;
+      recordType: string;
+      code?: string;
+      title: string;
+      subtitle?: string;
+      amount: number;
+      recordDate?: string;
+      status: string;
+      notes?: string;
+    }[]>>(`/erp/records?type=${encodeURIComponent(type)}`);
+    return res.data.data;
+  },
+  createErpRecord: async (payload: {
+    projectId?: string;
+    recordType: string;
+    code?: string;
+    title: string;
+    subtitle?: string;
+    amount?: number;
+    recordDate?: string;
+    status?: string;
+    notes?: string;
+  }) => {
+    const res = await api.post('/erp/records', payload);
+    return res.data.data;
+  },
+  deleteErpRecord: async (id: string) => {
+    const res = await api.delete(`/erp/records/${id}`);
+    return res.data.data;
+  },
+  getErpReport: async (reportKey: string) => {
+    const res = await api.get<ApiEnvelope<{
+      title: string;
+      subtitle: string;
+      columns: string[];
+      rows: string[][];
+      summary: { label: string; value: string }[];
+    }>>(`/erp/reports/${encodeURIComponent(reportKey)}`);
+    return res.data.data;
+  },
   listRoles: async () => {
     const res = await api.get<ApiEnvelope<RoleItem[]>>('/roles');
     return res.data.data;

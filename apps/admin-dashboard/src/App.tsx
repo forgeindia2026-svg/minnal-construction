@@ -10,6 +10,8 @@ import { EmployeesPage } from './features/employees/EmployeesPage';
 import { EnquiriesPage } from './features/enquiries/EnquiriesPage';
 import { FinancePage } from './features/finance/FinancePage';
 import { AccountingPage } from './features/finance/AccountingPage';
+import { ErpRecordsPage } from './features/erp/ErpRecordsPage';
+import { ErpReportPage } from './features/erp/ErpReportPage';
 import { InventoryPage } from './features/inventory/InventoryPage';
 import { ProjectsPage } from './features/projects/ProjectsPage';
 import { QuotationsPage } from './features/quotations/QuotationsPage';
@@ -95,6 +97,31 @@ export function App() {
               <Route path="/supplier-payments" element={<AccountingPage mode="SUPPLIER_PAYMENT" />} />
               <Route path="/expenses" element={<AccountingPage mode="EXPENSE" />} />
               <Route path="/other-income" element={<AccountingPage mode="OTHER_INCOME" />} />
+              <Route path="/wage-sheets" element={<ErpRecordsPage type="WAGE_SHEET" />} />
+              <Route path="/subcontract-labour" element={<ErpRecordsPage type="SUBCONTRACT_LABOUR" />} />
+              <Route path="/workers" element={<ErpRecordsPage type="WORKER" />} />
+              <Route path="/suppliers" element={<ErpRecordsPage type="SUPPLIER" />} />
+              <Route path="/items-work-types" element={<ErpRecordsPage type="ITEM_WORK_TYPE" />} />
+              <Route path="/item-categories" element={<ErpRecordsPage type="ITEM_CATEGORY" />} />
+              <Route path="/bank-accounts" element={<ErpRecordsPage type="BANK_ACCOUNT" />} />
+              <Route path="/heads" element={<ErpRecordsPage type="HEAD_CATEGORY" />} />
+              <Route path="/document-numbers" element={<ErpRecordsPage type="DOC_NUMBER" />} />
+              <Route path="/company-details" element={<ErpRecordsPage type="COMPANY_DETAILS" />} />
+              <Route path="/reports/construction-mis" element={<ErpReportPage reportKey="CONSTRUCTION_MIS" />} />
+              <Route path="/reports/purchase" element={<ErpReportPage reportKey="PURCHASE_REPORT" />} />
+              <Route path="/reports/monthly-purchase" element={<ErpReportPage reportKey="MONTHLY_PURCHASE_REPORT" />} />
+              <Route path="/reports/daily-transactions" element={<ErpReportPage reportKey="DAILY_TRANSACTION_LOG" />} />
+              <Route path="/reports/project-ledger" element={<ErpReportPage reportKey="PROJECT_LEDGER" />} />
+              <Route path="/reports/client-ledger" element={<ErpReportPage reportKey="CLIENT_LEDGER" />} />
+              <Route path="/reports/supplier-ledger" element={<ErpReportPage reportKey="SUPPLIER_LEDGER" />} />
+              <Route path="/reports/bank-ledger" element={<ErpReportPage reportKey="BANK_LEDGER" />} />
+              <Route path="/reports/outstanding" element={<ErpReportPage reportKey="OUTSTANDING_REPORT" />} />
+              <Route path="/reports/supplier-dues" element={<ErpReportPage reportKey="SUPPLIER_DUES" />} />
+              <Route path="/reports/client-balances" element={<ErpReportPage reportKey="CLIENT_BALANCES" />} />
+              <Route path="/reports/cash-bank-book" element={<ErpReportPage reportKey="CASH_BANK_BOOK" />} />
+              <Route path="/reports/spend-by-category" element={<ErpReportPage reportKey="SPEND_BY_CATEGORY" />} />
+              <Route path="/reports/labour-cost" element={<ErpReportPage reportKey="LABOUR_COST" />} />
+              <Route path="/activity-log" element={<ErpReportPage reportKey="ACTIVITY_LOG" />} />
               <Route path="/employees" element={<EmployeesPage />} />
               <Route path="/attendance" element={<AttendancePage />} />
               <Route path="/users" element={<UsersPage />} />

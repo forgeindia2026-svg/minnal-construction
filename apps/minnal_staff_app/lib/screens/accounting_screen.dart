@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../services/api_client.dart';
+import 'new_client_bill_page.dart';
 
 class AccountingScreen extends StatefulWidget {
   final StaffApiClient api;
@@ -306,7 +307,17 @@ class _AccountingScreenState extends State<AccountingScreen> {
         foregroundColor: Colors.white,
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _openAddSheet,
+        onPressed: () async {
+          if (widget.mode == 'CLIENT_BILL') {
+            final saved = await Navigator.push<bool>(
+              context,
+              MaterialPageRoute(builder: (_) => NewClientBillPage(api: widget.api)),
+            );
+            if (saved == true) _load();
+          } else {
+            _openAddSheet();
+          }
+        },
         backgroundColor: const Color(0xFF181614),
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add, color: Color(0xFFF59E0B)),

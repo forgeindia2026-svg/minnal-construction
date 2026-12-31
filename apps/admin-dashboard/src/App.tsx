@@ -10,6 +10,7 @@ import { EmployeesPage } from './features/employees/EmployeesPage';
 import { EnquiriesPage } from './features/enquiries/EnquiriesPage';
 import { FinancePage } from './features/finance/FinancePage';
 import { AccountingPage } from './features/finance/AccountingPage';
+import { NewClientBillPage } from './features/finance/NewClientBillPage';
 import { ErpRecordsPage } from './features/erp/ErpRecordsPage';
 import { ErpReportPage } from './features/erp/ErpReportPage';
 import { InventoryPage } from './features/inventory/InventoryPage';
@@ -93,6 +94,7 @@ export function App() {
               <Route path="/finance" element={<FinancePage />} />
               <Route path="/purchase-bills" element={<AccountingPage mode="PURCHASE_BILL" />} />
               <Route path="/client-bills" element={<AccountingPage mode="CLIENT_BILL" />} />
+              <Route path="/client-bills/new" element={<NewClientBillPage />} />
               <Route path="/customer-receipts" element={<AccountingPage mode="CUSTOMER_RECEIPT" />} />
               <Route path="/supplier-payments" element={<AccountingPage mode="SUPPLIER_PAYMENT" />} />
               <Route path="/expenses" element={<AccountingPage mode="EXPENSE" />} />

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Plus, Search, Trash2, X } from 'lucide-react';
 import { FormEvent, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { cmsApi } from '../../services/api';
 
 export type AccountingMode =
@@ -95,6 +96,7 @@ const MODE_CONFIG: Record<AccountingMode, ModeConfig> = {
 export function AccountingPage({ mode }: { mode: AccountingMode }) {
   const cfg = MODE_CONFIG[mode];
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [showAdd, setShowAdd] = useState(false);
 
@@ -258,7 +260,7 @@ export function AccountingPage({ mode }: { mode: AccountingMode }) {
         </div>
         <button
           type="button"
-          onClick={() => setShowAdd(true)}
+          onClick={() => (mode === 'CLIENT_BILL' ? navigate('/client-bills/new') : setShowAdd(true))}
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#181614] text-white text-sm font-semibold hover:bg-stone-800 shadow-sm"
         >
           <Plus className="w-4 h-4 text-amber-400" /> {cfg.addLabel}

@@ -253,7 +253,7 @@ export function CustomerPortalPage() {
                   Stages will appear here once scheduled.
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                   {portal.stages.map((st) => {
                     const isDone = st.progressPercent === 100;
                     const isActive = st.progressPercent > 0 && st.progressPercent < 100;
@@ -274,7 +274,7 @@ export function CustomerPortalPage() {
                         key={st.id}
                         className="bg-white rounded-2xl border border-blue-100 shadow-xs overflow-hidden hover:shadow-md transition-shadow flex flex-col"
                       >
-                        <div className="relative h-32 bg-slate-100">
+                        <div className="relative h-24 sm:h-32 bg-slate-100">
                           <img
                             src={stageImg}
                             onError={(e) => {
@@ -289,8 +289,8 @@ export function CustomerPortalPage() {
                             {st.stageOrder}
                           </span>
                         </div>
-                        <div className="p-3.5 flex-1 flex flex-col justify-between space-y-2.5">
-                          <div className="font-bold text-sm text-[#0F254A] leading-snug">{st.name}</div>
+                        <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between space-y-2">
+                          <div className="font-bold text-xs sm:text-sm text-[#0F254A] leading-snug">{st.name}</div>
                           <div>
                             <div className="flex items-center justify-between text-xs mb-1">
                               <span
@@ -322,22 +322,22 @@ export function CustomerPortalPage() {
             </div>
 
             {/* Payment Summary */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="bg-white rounded-2xl border border-blue-100 border-t-4 border-t-[#0F254A] p-5 shadow-xs">
-                <div className="text-xs font-bold uppercase text-slate-500">Total Contract Value</div>
-                <div className="text-2xl font-bold text-[#0F254A] mt-1">
+            <div className="grid grid-cols-3 gap-2 sm:gap-4">
+              <div className="bg-white rounded-xl sm:rounded-2xl border border-blue-100 border-t-4 border-t-[#0F254A] p-3 sm:p-5 shadow-xs min-w-0">
+                <div className="text-[10px] sm:text-xs font-bold uppercase text-slate-500 truncate">Contract Value</div>
+                <div className="text-sm sm:text-2xl font-bold text-[#0F254A] mt-1 truncate">
                   ₹{Number(portal.contractValue || 0).toLocaleString('en-IN')}
                 </div>
               </div>
-              <div className="bg-white rounded-2xl border border-blue-100 border-t-4 border-t-emerald-600 p-5 shadow-xs">
-                <div className="text-xs font-bold uppercase text-emerald-700">Paid So Far</div>
-                <div className="text-2xl font-bold text-emerald-700 mt-1">
+              <div className="bg-white rounded-xl sm:rounded-2xl border border-blue-100 border-t-4 border-t-emerald-600 p-3 sm:p-5 shadow-xs min-w-0">
+                <div className="text-[10px] sm:text-xs font-bold uppercase text-emerald-700 truncate">Paid So Far</div>
+                <div className="text-sm sm:text-2xl font-bold text-emerald-700 mt-1 truncate">
                   ₹{Number(portal.totalPaidByCustomer || 0).toLocaleString('en-IN')}
                 </div>
               </div>
-              <div className="bg-white rounded-2xl border border-blue-100 border-t-4 border-t-amber-500 p-5 shadow-xs">
-                <div className="text-xs font-bold uppercase text-amber-700">Balance Pending</div>
-                <div className="text-2xl font-bold text-[#B86628] mt-1">
+              <div className="bg-white rounded-xl sm:rounded-2xl border border-blue-100 border-t-4 border-t-amber-500 p-3 sm:p-5 shadow-xs min-w-0">
+                <div className="text-[10px] sm:text-xs font-bold uppercase text-amber-700 truncate">Pending</div>
+                <div className="text-sm sm:text-2xl font-bold text-[#B86628] mt-1 truncate">
                   ₹{Number(portal.balancePending || 0).toLocaleString('en-IN')}
                 </div>
               </div>

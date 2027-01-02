@@ -96,7 +96,10 @@ export function ProjectsPage() {
 
   const copyClientPortalLink = async (projectId: string) => {
     const token = await cmsApi.getProjectPortalToken(projectId);
-    const url = `http://localhost:5175/track?token=${token}`;
+    const publicBaseUrl =
+      import.meta.env.VITE_PUBLIC_SITE_URL ||
+      (window.location.hostname === 'localhost' ? 'http://localhost:5175' : 'https://minnal-construction.vercel.app');
+    const url = `${publicBaseUrl}/track?token=${token}`;
     await navigator.clipboard.writeText(url);
     setCopiedId(projectId);
     window.setTimeout(() => setCopiedId((prev) => (prev === projectId ? null : prev)), 2500);

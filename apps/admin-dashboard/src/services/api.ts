@@ -751,6 +751,10 @@ export const cmsApi = {
     const res = await api.post<ApiEnvelope<StaffUser>>('/users', payload);
     return res.data.data;
   },
+  upsertEmployeeLogin: async (payload: { fullName: string; email: string; phone?: string; password: string; roleCodes: string[] }) => {
+    const res = await api.post<ApiEnvelope<StaffUser>>('/users/upsert-login', payload);
+    return res.data.data;
+  },
   updateUserStatus: async (id: string, active: boolean) => {
     const res = await api.patch<ApiEnvelope<StaffUser>>(`/users/${id}/status`, { active });
     return res.data.data;

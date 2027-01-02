@@ -118,22 +118,19 @@ export function EmployeesPage() {
         address: address || undefined,
         notes: notes || undefined,
       };
+      const chosenRole = roles.some((r) => r.code === loginRole) ? loginRole : (roles[0]?.code || loginRole);
       if (editing) {
         const updated = await cmsApi.updateEmployee(editing.id, payload);
         if (loginPassword.trim().length >= 6) {
           const cleanDigits = phone.replace(/\D/g, '');
           const loginEmail = email.trim() || `${cleanDigits || 'staff'}@minnal.local`;
-          try {
-            await cmsApi.createUser({
-              fullName: fullName.trim(),
-              email: loginEmail,
-              phone: phone.trim(),
-              password: loginPassword.trim(),
-              roleCodes: [loginRole],
-            });
-          } catch {
-            // Login account may already exist
-          }
+          await cmsApi.upsertEmployeeLogin({
+            fullName: fullName.trim(),
+            email: loginEmail,
+            phone: phone.trim(),
+            password: loginPassword.trim(),
+            roleCodes: [chosenRole],
+          });
         }
         return updated;
       }
@@ -141,12 +138,12 @@ export function EmployeesPage() {
       if (loginPassword.trim().length >= 6) {
         const cleanDigits = phone.replace(/\D/g, '');
         const loginEmail = email.trim() || `${cleanDigits || 'staff'}@minnal.local`;
-        await cmsApi.createUser({
+        await cmsApi.upsertEmployeeLogin({
           fullName: fullName.trim(),
           email: loginEmail,
           phone: phone.trim(),
           password: loginPassword.trim(),
-          roleCodes: [loginRole],
+          roleCodes: [chosenRole],
         });
       }
       return created;

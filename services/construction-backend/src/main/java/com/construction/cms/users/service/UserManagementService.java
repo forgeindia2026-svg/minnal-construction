@@ -77,6 +77,50 @@ public class UserManagementService {
     }
 
     @Transactional
+    public UserResponse upsertEmployeeLogin(UUID companyId, CreateUserRequest req) {
+        String cleanEmail = req.email().trim().toLowerCase();
+        String rawPhone = req.phone() != null ? req.phone().trim() : "";
+        String phoneDigits = rawPhone.replaceAll("\\D", "");
+        String last10 = phoneDigits.length() > 10 ? phoneDigits.substring(phoneDigits.length() - 10) : phoneDigits;
+
+        User user = userRepo.findAll().stream()
+                .filter(u -> companyId.equals(u.getCompanyId()))
+                .filter(u -> {
+                    if (cleanEmail.equalsIgnoreCase(u.getEmail())) return true;
+                    String up = u.getPhone() != null ? u.getPhone().replaceAll("\\D", "") : "";
+                    String u10 = up.length() > 10 ? up.substring(up.length() - 10) : up;
+                    return !last10.isEmpty() && last10.equals(u10);
+                })
+                .findFirst()
+                .orElse(null);
+
+        Set<Role> roles = new HashSet<>();
+        if (req.roleCodes() != null) {
+            for (String code : req.roleCodes()) {
+                roleRepo.findByCompanyIdAndCode(companyId, code).ifPresent(roles::add);
+            }
+        }
+        if (roles.isEmpty()) {
+            List<Role> all = roleRepo.findByCompanyIdOrderByNameAsc(companyId);
+            if (!all.isEmpty()) {
+                roles.add(all.get(0));
+            }
+        }
+
+        if (user == null) {
+            user = new User();
+            user.setCompanyId(companyId);
+            user.setEmail(cleanEmail);
+        }
+        user.setFullName(req.fullName().trim());
+        if (!rawPhone.isEmpty()) user.setPhone(rawPhone);
+        user.setPasswordHash(passwordEncoder.encode(req.password()));
+        user.setActive(true);
+        if (!roles.isEmpty()) user.setRoles(roles);
+        return toResponse(userRepo.save(user));
+    }
+
+    @Transactional
     public UserResponse updateStatus(UUID companyId, UUID userId, boolean active) {
         User user = userRepo.findById(userId)
                 .filter(u -> companyId.equals(u.getCompanyId()))

@@ -41,6 +41,14 @@ public class UserManagementController {
         return ApiResponse.ok("User created", userService.createUser(principal.getCompanyId(), request));
     }
 
+    @PostMapping("/users/upsert-login")
+    public ApiResponse<UserResponse> upsertEmployeeLogin(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @Valid @RequestBody CreateUserRequest request
+    ) {
+        return ApiResponse.ok("Login saved", userService.upsertEmployeeLogin(principal.getCompanyId(), request));
+    }
+
     @PatchMapping("/users/{id}/status")
     public ApiResponse<UserResponse> updateStatus(
             @AuthenticationPrincipal UserPrincipal principal,

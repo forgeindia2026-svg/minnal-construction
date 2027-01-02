@@ -64,11 +64,13 @@ export function ContactPage() {
         </div>
 
         <div className="rounded-2xl overflow-hidden border border-stone-200 bg-white shadow-xs flex flex-col">
-          <div className="w-full h-72 sm:h-80 lg:flex-1 bg-stone-100">
+          <div className="w-full h-[320px] sm:h-[380px] bg-stone-100">
             <iframe
               title="Minnal Constructions Krishnagiri Office"
-              className="w-full h-full border-0 block"
-              loading="lazy"
+              width="100%"
+              height="100%"
+              style={{ width: '100%', height: '100%', border: 0, display: 'block' }}
+              allowFullScreen
               referrerPolicy="no-referrer-when-downgrade"
               src="https://maps.google.com/maps?q=Perumal%20Nagar,%20Kattiganapalli,%20Krishnagiri,%20Tamil%20Nadu%20635001&t=&z=15&ie=UTF8&iwloc=&output=embed"
             />

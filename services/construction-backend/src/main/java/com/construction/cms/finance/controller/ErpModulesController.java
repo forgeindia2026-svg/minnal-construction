@@ -208,19 +208,24 @@ public class ErpModulesController {
                 ));
             }
             case "PURCHASE_REPORT" -> {
-                List<AccountingEntry> bills = entries.stream().filter(e -> "PURCHASE_BILL".equals(e.getEntryType())).toList();
+                Set<UUID> assigned = projectService.getAssignedProjectIds(principal);
+                List<AccountingEntry> bills = entries.stream()
+                        .filter(e -> "PURCHASE_BILL".equals(e.getEntryType()))
+                        .filter(e -> assigned == null || (e.getProjectId() != null && assigned.contains(e.getProjectId())))
+                        .toList();
                 BigDecimal total = bills.stream().map(AccountingEntry::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
                 List<List<String>> rows = bills.stream().map(b -> List.of(
                         b.getEntryDate().toString(),
                         b.getReferenceNo() != null ? b.getReferenceNo() : "—",
                         b.getPartyName(),
+                        b.getNotes() != null && !b.getNotes().isBlank() ? b.getNotes() : "—",
                         b.getProjectId() != null && pMap.containsKey(b.getProjectId()) ? pMap.get(b.getProjectId()).getProjectName() : "Office",
                         inr(b.getAmount()),
                         b.getStatus()
                 )).toList();
                 return ApiResponse.ok(new ErpReportResponse(
                         "Purchase report", "All material & vendor purchase bills",
-                        List.of("Date", "Bill No", "Supplier", "Project", "Amount", "Status"),
+                        List.of("Date", "Bill No", "Supplier", "Items / Details", "Project", "Amount", "Status"),
                         rows,
                         List.of(new ReportSummaryItem("Total Bills", String.valueOf(bills.size())), new ReportSummaryItem("Total Value", inr(total)))
                 ));

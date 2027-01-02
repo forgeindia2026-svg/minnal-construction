@@ -576,11 +576,13 @@ export function AccountingPage({ mode }: { mode: AccountingMode }) {
 
               {!isReceipt && !isExpense && (
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-stone-600 mb-1">Notes</label>
+                  <label className="block text-xs font-semibold text-stone-600 mb-1">
+                    {mode === 'PURCHASE_BILL' ? 'Items / Material Details' : 'Notes'}
+                  </label>
                   <input
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Optional remarks..."
+                    placeholder={mode === 'PURCHASE_BILL' ? 'e.g., 100 Bags Cement + 1.5 Ton TMT Steel' : 'Optional remarks...'}
                     className="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm"
                   />
                 </div>

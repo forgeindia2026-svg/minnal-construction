@@ -120,46 +120,84 @@ export function HomePage() {
       <HeroSlider />
 
       {/* About Minnal Constructions */}
-      <section className="bg-white border-b border-stone-200 py-12 sm:py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <section className="bg-gradient-to-b from-[#FAF7F0] to-white border-b border-stone-200/80 py-12 sm:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-7 space-y-4">
-            <span className="inline-block text-xs font-bold uppercase tracking-widest text-amber-800 bg-amber-100 px-3 py-1 rounded-full">
-              ABOUT MINNAL CONSTRUCTIONS
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-bold text-stone-900 leading-tight">
-              Strong &amp; Honest Home Building Across Krishnagiri, Hosur &amp; Dharmapuri
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#B86628]/10 border border-[#B86628]/20">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#B86628]" />
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#B86628]">
+                About Minnal Constructions
+              </span>
+            </div>
+
+            <h2 className="text-2xl sm:text-4xl font-bold text-[#181614] leading-[1.18] tracking-tight">
+              Strong &amp; Honest Home Building Across{' '}
+              <span className="text-[#B86628]">Krishnagiri, Hosur &amp; Dharmapuri</span>
             </h2>
+
             <p className="text-sm sm:text-base text-stone-600 leading-relaxed">
               Led by <strong className="text-stone-900">Vignesh Sivakumar</strong> at our Perumal Nagar office, Minnal Constructions builds independent villas, duplex homes, and commercial spaces with transparent BOQ pricing, branded materials, daily site photo updates, and a 1-year free repair warranty.
             </p>
-            <div className="flex flex-wrap gap-3 pt-1">
+
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-3 pt-2">
               <Link
                 to="/about"
-                className="px-5 py-2.5 rounded-xl bg-[#181614] text-amber-300 text-sm font-bold hover:bg-stone-800 transition-colors inline-flex items-center gap-2"
+                className="px-4 sm:px-6 py-3 rounded-xl bg-[#B86628] text-white text-xs sm:text-sm font-bold hover:bg-[#9f5620] transition-colors inline-flex items-center justify-center gap-1.5 shadow-md shadow-[#B86628]/20"
               >
-                About Our Company <ArrowRight className="w-4 h-4" />
+                About Company <ArrowRight className="w-4 h-4 shrink-0" />
               </Link>
               <Link
                 to="/track"
-                className="px-5 py-2.5 rounded-xl border border-stone-300 text-stone-800 text-sm font-semibold hover:border-[#B86628] transition-colors"
+                className="px-4 sm:px-6 py-3 rounded-xl bg-white border border-stone-300 text-stone-800 text-xs sm:text-sm font-semibold hover:border-[#B86628] hover:text-[#B86628] transition-colors inline-flex items-center justify-center"
               >
                 Track My Site
               </Link>
             </div>
           </div>
 
-          <div className="lg:col-span-5 grid grid-cols-3 gap-3">
-            <div className="p-4 rounded-2xl bg-[#FAF7F0] border border-stone-200 text-center">
-              <p className="text-xl sm:text-2xl font-bold text-[#B86628]">6 Steps</p>
-              <p className="text-[11px] sm:text-xs text-stone-600 mt-1 font-medium">Stage-Checked Billing</p>
-            </div>
-            <div className="p-4 rounded-2xl bg-[#FAF7F0] border border-stone-200 text-center">
-              <p className="text-xl sm:text-2xl font-bold text-[#B86628]">Daily</p>
-              <p className="text-[11px] sm:text-xs text-stone-600 mt-1 font-medium">Live Photo Updates</p>
-            </div>
-            <div className="p-4 rounded-2xl bg-[#FAF7F0] border border-stone-200 text-center">
-              <p className="text-xl sm:text-2xl font-bold text-[#B86628]">1 Year</p>
-              <p className="text-[11px] sm:text-xs text-stone-600 mt-1 font-medium">Free Repair Warranty</p>
+          {/* Architectural Trust Card */}
+          <div className="lg:col-span-5">
+            <div className="rounded-2xl bg-[#181614] text-white p-5 sm:p-6 shadow-xl border border-amber-500/20 space-y-4">
+              <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-400">
+                  The Minnal Standard
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 text-[10px] font-semibold">
+                  100% Transparent
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                <div className="flex items-center gap-3.5 p-3 rounded-xl bg-white/5 border border-white/10">
+                  <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+                    <Layers className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-white">6-Step Stage Billing</p>
+                    <p className="text-xs text-stone-400">Pay only after each milestone inspection</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3.5 p-3 rounded-xl bg-white/5 border border-white/10">
+                  <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+                    <CheckCircle2 className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-white">Daily Live Photo Updates</p>
+                    <p className="text-xs text-stone-400">Real site progress &amp; material logs on your phone</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3.5 p-3 rounded-xl bg-white/5 border border-white/10">
+                  <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-white">1-Year Free Repair Warranty</p>
+                    <p className="text-xs text-stone-400">Plus 10-year structural safety assurance</p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>

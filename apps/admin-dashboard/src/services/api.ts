@@ -361,6 +361,7 @@ export interface SiteReportPhoto {
   id: string;
   siteReportId: string;
   fileName: string;
+  storedPath?: string;
   mimeType: string;
   fileSize: number;
   caption?: string;
@@ -773,9 +774,7 @@ export const cmsApi = {
     const form = new FormData();
     form.append('file', file);
     if (caption) form.append('caption', caption);
-    const res = await api.post<ApiEnvelope<SiteReportPhoto>>(`/site-reports/${reportId}/photos`, form, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
+    const res = await api.post<ApiEnvelope<SiteReportPhoto>>(`/site-reports/${reportId}/photos`, form);
     return res.data.data;
   },
   fetchReportPhotoBlobUrl: async (photoId: string) => {

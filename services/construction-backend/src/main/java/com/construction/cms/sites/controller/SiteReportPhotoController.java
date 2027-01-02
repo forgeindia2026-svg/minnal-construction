@@ -126,7 +126,14 @@ public class SiteReportPhotoController {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Photo not found"));
 
         if (photo.getStoredPath() != null && photo.getStoredPath().startsWith("http")) {
-            return ResponseEntity.status(HttpStatus.FOUND).location(java.net.URI.create(photo.getStoredPath())).build();
+            byte[] bytes = new org.springframework.web.client.RestTemplate().getForObject(photo.getStoredPath(), byte[].class);
+            if (bytes == null) {
+                throw new ApiException(HttpStatus.BAD_GATEWAY, "Failed to load remote photo");
+            }
+            return ResponseEntity.ok()
+                    .contentType(MediaType.parseMediaType(photo.getMimeType()))
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + photo.getFileName() + "\"")
+                    .body(new org.springframework.core.io.ByteArrayResource(bytes));
         }
         Path path = Paths.get(photo.getStoredPath());
         if (!Files.exists(path)) {

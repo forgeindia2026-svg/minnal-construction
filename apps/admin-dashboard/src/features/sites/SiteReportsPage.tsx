@@ -46,10 +46,13 @@ export function SiteReportsPage() {
   useEffect(() => {
     if (!reportPhotos) return;
     reportPhotos.forEach((p) => {
-      if (!photoUrls[p.id]) {
+      if (photoUrls[p.id]) return;
+      if (p.storedPath && p.storedPath.startsWith('http')) {
+        setPhotoUrls((prev) => ({ ...prev, [p.id]: p.storedPath! }));
+      } else {
         cmsApi.fetchReportPhotoBlobUrl(p.id).then((url) => {
           setPhotoUrls((prev) => ({ ...prev, [p.id]: url }));
-        });
+        }).catch(() => {});
       }
     });
   }, [reportPhotos, photoUrls]);
@@ -520,12 +523,33 @@ export function SiteReportsPage() {
                 className="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-slate-800"
               />
               {dprPhotos.length > 0 && (
-                <input
-                  placeholder="Photo caption (e.g. Column concreting progress)"
-                  value={dprPhotoCaption}
-                  onChange={(e) => setDprPhotoCaption(e.target.value)}
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white"
-                />
+                <>
+                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 pt-1">
+                    {dprPhotos.map((file, idx) => (
+                      <div key={`${file.name}-${idx}`} className="relative rounded-lg overflow-hidden border border-slate-200 bg-white">
+                        <img
+                          src={URL.createObjectURL(file)}
+                          alt={file.name}
+                          className="w-full h-16 object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setDprPhotos((prev) => prev.filter((_, i) => i !== idx))}
+                          className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center text-[10px] hover:bg-rose-600"
+                          title="Remove"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                  <input
+                    placeholder="Photo caption (e.g. Column concreting progress)"
+                    value={dprPhotoCaption}
+                    onChange={(e) => setDprPhotoCaption(e.target.value)}
+                    className="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white"
+                  />
+                </>
               )}
             </div>
 

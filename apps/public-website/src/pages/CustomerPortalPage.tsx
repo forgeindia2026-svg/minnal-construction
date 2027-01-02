@@ -1,20 +1,13 @@
 import {
   Building2,
   Calendar,
-  CheckCircle2,
-  Compass,
-  Hammer,
-  Home,
   IndianRupee,
-  KeyRound,
   Layers,
   MapPin,
-  Paintbrush,
   Phone,
   Search,
   ShieldCheck,
   X,
-  Zap,
 } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -123,67 +116,226 @@ export function CustomerPortalPage() {
           </div>
         ) : (
           <div className="space-y-6">
-            {/* Site Overview Banner */}
-            <div className="rounded-3xl bg-[#181614] text-white p-6 sm:p-8 shadow-xl space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-mono text-xs font-bold">
-                      {portal.projectCode}
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">
-                      {portal.status.replace('_', ' ')}
-                    </span>
-                  </div>
-                  <h1 className="text-2xl sm:text-3xl font-bold mt-2">{portal.projectName}</h1>
-                  <p className="text-sm text-stone-300 mt-1 flex flex-wrap items-center gap-3">
-                    <span>Client: <strong className="text-white">{portal.customerName}</strong></span>
-                    {portal.city && (
-                      <span className="inline-flex items-center gap-1">
-                        <MapPin className="w-3.5 h-3.5 text-amber-400" /> {portal.city}
+            {/* Hero Banner + Overall Progress Ring Card (Royal Navy & Sky Blue Theme) */}
+            <div className="rounded-3xl overflow-hidden border border-blue-100 bg-white shadow-sm">
+              <div className="relative bg-gradient-to-r from-[#0F254A] via-[#173B75] to-[#1E4E9A] text-white px-6 py-7 sm:px-8">
+                <img
+                  src="/images/hero-villa.jpg"
+                  alt={portal.projectName}
+                  className="absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-luminosity"
+                />
+                <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 font-mono text-xs font-bold">
+                        {portal.projectCode}
                       </span>
-                    )}
-                  </p>
-                </div>
-
-                <button
-                  onClick={resetPortal}
-                  className="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-xs font-semibold text-stone-200 self-start"
-                >
-                  Check Another Site
-                </button>
-              </div>
-
-              {/* Overall Progress Bar */}
-              <div className="pt-3 border-t border-stone-800 space-y-2">
-                <div className="flex items-center justify-between text-xs sm:text-sm">
-                  <span className="text-stone-300 font-medium">Overall Construction Progress</span>
-                  <span className="text-amber-400 font-bold">{portal.overallProgressPercent}% Completed</span>
-                </div>
-                <div className="w-full h-3 rounded-full bg-stone-800 overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-amber-500 to-emerald-500 rounded-full transition-all"
-                    style={{ width: `${portal.overallProgressPercent}%` }}
-                  />
+                      <span className="px-2.5 py-0.5 rounded-full bg-sky-400/20 border border-sky-300/40 text-sky-100 text-xs font-bold">
+                        {portal.status.replace('_', ' ')}
+                      </span>
+                    </div>
+                    <h1 className="text-2xl sm:text-3xl font-bold mt-2 tracking-tight">{portal.projectName}</h1>
+                    <p className="text-sm text-blue-100 mt-1 flex flex-wrap items-center gap-3">
+                      <span>Track Your Project Progress in Real-Time • Client: <strong className="text-white">{portal.customerName}</strong></span>
+                      {portal.city && (
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="w-3.5 h-3.5 text-amber-300" /> {portal.city}
+                        </span>
+                      )}
+                    </p>
+                  </div>
+                  <button
+                    onClick={resetPortal}
+                    className="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-semibold text-white self-start backdrop-blur-xs"
+                  >
+                    Check Another Site
+                  </button>
                 </div>
               </div>
+
+              {/* Overall Progress Circular Ring + Project Status */}
+              {(() => {
+                const completedCount = portal.stages.filter((s) => s.progressPercent === 100).length;
+                const totalStages = portal.stages.length || 8;
+                const pct = portal.overallProgressPercent || 0;
+                const r = 38;
+                const circ = 2 * Math.PI * r;
+                const offset = circ - (pct / 100) * circ;
+                return (
+                  <div className="p-5 sm:p-6 bg-gradient-to-r from-white via-white to-sky-50/70 grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                    <div className="flex items-center gap-5">
+                      <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
+                        <svg className="w-24 h-24 -rotate-90" viewBox="0 0 96 96">
+                          <circle cx="48" cy="48" r={r} stroke="#E2E8F0" strokeWidth="9" fill="none" />
+                          <circle
+                            cx="48"
+                            cy="48"
+                            r={r}
+                            stroke="#2563EB"
+                            strokeWidth="9"
+                            strokeLinecap="round"
+                            fill="none"
+                            strokeDasharray={circ}
+                            strokeDashoffset={offset}
+                          />
+                        </svg>
+                        <span className="absolute text-xl font-extrabold text-[#0F254A]">{pct}%</span>
+                      </div>
+                      <div>
+                        <div className="text-lg font-bold text-[#0F254A]">Overall Progress</div>
+                        <p className="text-sm text-slate-600 mt-0.5">
+                          <strong>{completedCount}</strong> of <strong>{totalStages}</strong> Stages Completed
+                        </p>
+                        <span className="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-semibold">
+                          Live Site Tracking
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-sky-50/80 border border-blue-100">
+                      <div>
+                        <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Project Status</div>
+                        <div className="inline-block mt-1 px-4 py-1 rounded-full bg-[#0F254A] text-amber-300 font-bold text-sm">
+                          {portal.status.replace('_', ' ')}
+                        </div>
+                        <p className="text-xs text-slate-600 mt-1.5">Your Dream Home is on Track!</p>
+                      </div>
+                      <div className="text-right hidden sm:block">
+                        <div className="text-xs text-slate-500">Contract Value</div>
+                        <div className="text-lg font-extrabold text-[#0F254A]">
+                          ₹{Number(portal.contractValue || 0).toLocaleString('en-IN')}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+
+            {/* Horizontal 1..8 Stepper */}
+            {portal.stages.length > 0 && (
+              <div className="bg-white rounded-2xl border border-blue-100 p-4 sm:p-5 shadow-xs overflow-x-auto">
+                <div className="min-w-[680px] flex items-start justify-between gap-2 relative">
+                  <div className="absolute top-4 left-6 right-6 h-0.5 bg-slate-200" />
+                  {portal.stages.map((st) => {
+                    const isDone = st.progressPercent === 100;
+                    const isActive = st.progressPercent > 0 && st.progressPercent < 100;
+                    return (
+                      <div key={st.id} className="relative z-10 flex flex-col items-center text-center flex-1 px-1">
+                        <div
+                          className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 ${
+                            isDone
+                              ? 'bg-emerald-600 border-emerald-600 text-white'
+                              : isActive
+                              ? 'bg-blue-600 border-blue-600 text-white'
+                              : 'bg-white border-slate-300 text-slate-600'
+                          }`}
+                        >
+                          {isDone ? '✓' : st.stageOrder}
+                        </div>
+                        <span className="text-[11px] font-medium text-slate-700 mt-1.5 line-clamp-2 leading-tight">
+                          {st.name}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* 8 Stage Photo Cards (4x2 Grid) */}
+            <div>
+              <h2 className="text-lg font-bold text-[#0F254A] mb-3 flex items-center gap-2">
+                <Layers className="w-5 h-5 text-blue-600" /> Construction Stages
+              </h2>
+              {!portal.stages.length ? (
+                <div className="bg-white rounded-2xl border border-blue-100 p-8 text-center text-sm text-slate-500">
+                  Stages will appear here once scheduled.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {portal.stages.map((st) => {
+                    const isDone = st.progressPercent === 100;
+                    const isActive = st.progressPercent > 0 && st.progressPercent < 100;
+                    const badgeColors = [
+                      'bg-blue-600',
+                      'bg-indigo-600',
+                      'bg-emerald-600',
+                      'bg-amber-500',
+                      'bg-teal-600',
+                      'bg-violet-600',
+                      'bg-green-600',
+                      'bg-orange-500',
+                    ];
+                    const badgeColor = badgeColors[(st.stageOrder - 1) % badgeColors.length];
+                    const stageImg = `/images/stages/stage-${((st.stageOrder - 1) % 8) + 1}.jpg`;
+                    return (
+                      <div
+                        key={st.id}
+                        className="bg-white rounded-2xl border border-blue-100 shadow-xs overflow-hidden hover:shadow-md transition-shadow flex flex-col"
+                      >
+                        <div className="relative h-32 bg-slate-100">
+                          <img
+                            src={stageImg}
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).src = '/images/hero-villa.jpg';
+                            }}
+                            alt={st.name}
+                            className="w-full h-full object-cover"
+                          />
+                          <span
+                            className={`absolute top-2.5 left-2.5 w-7 h-7 rounded-lg ${badgeColor} text-white font-bold text-xs flex items-center justify-center shadow`}
+                          >
+                            {st.stageOrder}
+                          </span>
+                        </div>
+                        <div className="p-3.5 flex-1 flex flex-col justify-between space-y-2.5">
+                          <div className="font-bold text-sm text-[#0F254A] leading-snug">{st.name}</div>
+                          <div>
+                            <div className="flex items-center justify-between text-xs mb-1">
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                  isDone
+                                    ? 'bg-emerald-100 text-emerald-700'
+                                    : isActive
+                                    ? 'bg-blue-100 text-blue-700'
+                                    : 'bg-slate-100 text-slate-600'
+                                }`}
+                              >
+                                {isDone ? 'Completed' : isActive ? 'In Progress' : 'Upcoming'}
+                              </span>
+                              <span className="font-extrabold text-[#0F254A]">{st.progressPercent}%</span>
+                            </div>
+                            <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                              <div
+                                className={`h-full rounded-full ${isDone ? 'bg-emerald-500' : 'bg-blue-600'}`}
+                                style={{ width: `${st.progressPercent}%` }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {/* Payment Summary */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="bg-white rounded-2xl border border-stone-200 border-t-4 border-t-stone-800 p-5 shadow-xs">
-                <div className="text-xs font-bold uppercase text-stone-500">Total Contract Value</div>
-                <div className="text-2xl font-bold text-stone-900 mt-1">
+              <div className="bg-white rounded-2xl border border-blue-100 border-t-4 border-t-[#0F254A] p-5 shadow-xs">
+                <div className="text-xs font-bold uppercase text-slate-500">Total Contract Value</div>
+                <div className="text-2xl font-bold text-[#0F254A] mt-1">
                   ₹{Number(portal.contractValue || 0).toLocaleString('en-IN')}
                 </div>
               </div>
-              <div className="bg-white rounded-2xl border border-stone-200 border-t-4 border-t-emerald-600 p-5 shadow-xs">
+              <div className="bg-white rounded-2xl border border-blue-100 border-t-4 border-t-emerald-600 p-5 shadow-xs">
                 <div className="text-xs font-bold uppercase text-emerald-700">Paid So Far</div>
                 <div className="text-2xl font-bold text-emerald-700 mt-1">
                   ₹{Number(portal.totalPaidByCustomer || 0).toLocaleString('en-IN')}
                 </div>
               </div>
-              <div className="bg-white rounded-2xl border border-stone-200 border-t-4 border-t-amber-500 p-5 shadow-xs">
+              <div className="bg-white rounded-2xl border border-blue-100 border-t-4 border-t-amber-500 p-5 shadow-xs">
                 <div className="text-xs font-bold uppercase text-amber-700">Balance Pending</div>
                 <div className="text-2xl font-bold text-[#B86628] mt-1">
                   ₹{Number(portal.balancePending || 0).toLocaleString('en-IN')}
@@ -191,77 +343,7 @@ export function CustomerPortalPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Construction Stages */}
-              <div className="bg-white rounded-2xl border border-stone-200 shadow-xs overflow-hidden">
-                <div className="px-5 py-4 bg-[#181614] text-white flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-amber-400" />
-                  <h2 className="font-semibold text-sm">Construction Stages</h2>
-                </div>
-                <div className="p-5">
-                  {!portal.stages.length ? (
-                    <p className="text-sm text-stone-500 text-center py-4">Stages will appear here once scheduled.</p>
-                  ) : (
-                    <div className="relative space-y-3">
-                      {portal.stages.map((st, idx) => {
-                        const isDone = st.progressPercent === 100;
-                        const isActive = st.progressPercent > 0 && st.progressPercent < 100;
-                        const stageIcons = [Compass, Layers, Building2, Home, Hammer, Zap, Paintbrush, KeyRound];
-                        const StageIcon = stageIcons[(st.stageOrder - 1) % stageIcons.length] ?? Layers;
-                        return (
-                          <div key={st.id} className="relative flex items-start gap-3.5 p-3 rounded-xl border border-stone-100 bg-stone-50/50 hover:bg-amber-50/30 transition-colors">
-                            {idx < portal.stages.length - 1 && (
-                              <div className={`absolute left-[29px] top-12 bottom-[-14px] w-0.5 ${isDone ? 'bg-emerald-300' : 'bg-stone-200'}`} />
-                            )}
-                            <div
-                              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
-                                isDone
-                                  ? 'bg-emerald-50 border-emerald-200 text-emerald-600'
-                                  : isActive
-                                  ? 'bg-amber-50 border-amber-200 text-[#B86628]'
-                                  : 'bg-white border-stone-200 text-stone-500'
-                              }`}
-                            >
-                              {isDone ? <CheckCircle2 className="w-5 h-5" /> : <StageIcon className="w-5 h-5" />}
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="font-semibold text-sm text-stone-900 truncate">
-                                  {st.stageOrder}. {st.name}
-                                </span>
-                                <span
-                                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
-                                    isDone
-                                      ? 'bg-emerald-100 text-emerald-700'
-                                      : isActive
-                                      ? 'bg-amber-100 text-[#B86628]'
-                                      : 'bg-stone-200/70 text-stone-600'
-                                  }`}
-                                >
-                                  {isDone ? 'Completed' : isActive ? `${st.progressPercent}% In Progress` : 'Upcoming'}
-                                </span>
-                              </div>
-                              <div className="mt-2 flex items-center gap-2">
-                                <div className="flex-1 h-1.5 rounded-full bg-stone-200/70 overflow-hidden">
-                                  <div
-                                    className={`h-full rounded-full transition-all ${
-                                      isDone ? 'bg-emerald-500' : isActive ? 'bg-amber-500' : 'bg-stone-300'
-                                    }`}
-                                    style={{ width: `${st.progressPercent}%` }}
-                                  />
-                                </div>
-                                <span className="text-[11px] font-bold text-stone-600 tabular-nums w-8 text-right">
-                                  {st.progressPercent}%
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              </div>
+            <div className="grid grid-cols-1 gap-6">
 
               {/* Payment History */}
               <div className="bg-white rounded-2xl border border-stone-200 shadow-xs overflow-hidden">

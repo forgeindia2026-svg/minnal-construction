@@ -365,9 +365,9 @@ export function HomePage() {
       </section>
 
       {/* Testimonials */}
-      <section className="bg-stone-100 border-t border-stone-200 py-20">
+      <section className="bg-stone-100 border-t border-stone-200 py-8 sm:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="text-center max-w-xl mx-auto mb-12">
+          <div className="text-center max-w-xl mx-auto mb-6 sm:mb-10">
             <span className="text-xs font-semibold uppercase tracking-widest text-amber-700">Client Stories</span>
             <h2 className="text-3xl font-bold text-stone-900 mt-1">What Our Clients Say</h2>
           </div>

@@ -27,7 +27,7 @@ const FAQS = [
 ];
 
 export function FaqSection() {
-  const [openIdx, setOpenIdx] = useState<number | null>(0);
+  const [openIdx, setOpenIdx] = useState<number | null>(null);
   const { data: liveFaqs } = useQuery({
     queryKey: ['public-faqs'],
     queryFn: publicApi.getFaqs,
@@ -36,7 +36,7 @@ export function FaqSection() {
   const items = liveFaqs && liveFaqs.length > 0 ? liveFaqs : FAQS;
 
   return (
-    <section className="bg-white py-16 sm:py-20 border-t border-stone-200">
+    <section className="bg-white py-10 sm:py-16 border-t border-stone-200">
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
         <div className="text-center mb-10 sm:mb-12">
           <span className="text-xs font-semibold uppercase tracking-widest text-[#B86628]">

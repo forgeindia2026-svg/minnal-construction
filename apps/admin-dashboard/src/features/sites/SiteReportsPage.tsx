@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, Camera, ClipboardList, Eye, Plus, Trash2, Upload, X } from 'lucide-react';
+import { AlertTriangle, Calendar, Camera, CheckCircle2, ClipboardList, Eye, HardHat, MapPin, Plus, Printer, Trash2, Upload, X } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
 import { cmsApi, SiteReport } from '../../services/api';
 
@@ -585,106 +585,234 @@ export function SiteReportsPage() {
           </form>
         </div>
       )}
-      {/* Full DPR Details & Photos Modal */}
+      {/* Full DPR Details & Photos Modal — Executive DPR Sheet */}
       {photoReport && (() => {
         const proj = projects?.content.find((p) => p.id === photoReport.projectId);
         const site = sites?.content.find((s) => s.id === photoReport.siteId);
+        const statusStyles: Record<string, string> = {
+          APPROVED: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+          SUBMITTED: 'bg-amber-100 text-amber-800 border-amber-200',
+          RETURNED: 'bg-rose-100 text-rose-800 border-rose-200',
+          DRAFT: 'bg-stone-100 text-stone-700 border-stone-200',
+        };
         return (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-xl">
-            <div className="flex items-start justify-between border-b border-slate-100 pb-3">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-mono text-slate-500">{photoReport.reportDate}</span>
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">{photoReport.status}</span>
+        <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[1px] flex items-center justify-center p-3 sm:p-5">
+          <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-stone-200">
+            {/* Branded DPR Sheet Header */}
+            <div className="bg-[#181614] text-white px-6 py-5 rounded-t-2xl flex items-start justify-between gap-4">
+              <div className="flex items-start gap-3.5 min-w-0">
+                <img
+                  src="/images/minnal-logo.jpg"
+                  alt="Minnal Constructions"
+                  className="w-11 h-11 rounded-xl object-cover border border-amber-500/40 shrink-0"
+                />
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
+                      Minnal Constructions • Daily Progress Report
+                    </span>
+                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border ${statusStyles[photoReport.status] || statusStyles.DRAFT}`}>
+                      {photoReport.status === 'SUBMITTED' ? 'Pending Approval' : photoReport.status}
+                    </span>
+                  </div>
+                  <h2 className="text-lg sm:text-xl font-bold text-white mt-1 truncate">
+                    {proj ? `${proj.projectCode} — ${proj.projectName}` : 'Site Progress Report'}
+                  </h2>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone-300 mt-1">
+                    <span className="inline-flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5 text-amber-400" /> {photoReport.reportDate}
+                    </span>
+                    {site && (
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin className="w-3.5 h-3.5 text-amber-400" /> {site.siteName}
+                      </span>
+                    )}
+                  </div>
                 </div>
-                <h2 className="text-lg font-bold text-slate-900 mt-0.5">Daily Site Report Details</h2>
-                {(proj || site) && (
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    {proj ? `${proj.projectCode} - ${proj.projectName}` : ''}{site ? ` • ${site.siteName}` : ''}
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  title="Print DPR"
+                  className="p-2 rounded-lg bg-stone-800 text-stone-200 hover:bg-stone-700 hover:text-white transition"
+                >
+                  <Printer className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPhotoReport(null)}
+                  className="p-2 rounded-lg bg-stone-800 text-stone-200 hover:bg-stone-700 hover:text-white transition"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="p-6 space-y-5">
+              {/* Key Metrics Strip */}
+              <div className="grid grid-cols-3 gap-3">
+                <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-amber-800 flex items-center gap-1">
+                    <HardHat className="w-3.5 h-3.5" /> Workforce
                   </p>
-                )}
+                  <p className="text-xl font-bold text-stone-900 mt-1">{photoReport.workforceCount} <span className="text-xs font-medium text-stone-500">Workers</span></p>
+                </div>
+                <div className="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200/80">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-sky-800">Weather</p>
+                  <p className="text-xl font-bold text-stone-900 mt-1">{photoReport.weather || 'Not recorded'}</p>
+                </div>
+                <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1">
+                    <Camera className="w-3.5 h-3.5" /> Photo Proof
+                  </p>
+                  <p className="text-xl font-bold text-stone-900 mt-1">{reportPhotos?.length ?? 0} <span className="text-xs font-medium text-stone-500">Photos</span></p>
+                </div>
               </div>
-              <button type="button" onClick={() => setPhotoReport(null)} className="p-1.5 rounded-lg hover:bg-slate-100"><X className="w-5 h-5" /></button>
-            </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <p className="text-[11px] font-semibold uppercase text-slate-500">Total Workers</p>
-                <p className="text-base font-bold text-slate-900 mt-0.5">{photoReport.workforceCount}</p>
-              </div>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <p className="text-[11px] font-semibold uppercase text-slate-500">Weather</p>
-                <p className="text-base font-bold text-slate-900 mt-0.5">{photoReport.weather || '—'}</p>
-              </div>
-            </div>
-
-            <div className="space-y-3">
-              <div>
-                <p className="text-xs font-semibold text-slate-500 uppercase mb-1">Work Completed Today</p>
-                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 whitespace-pre-wrap">
+              {/* Work Summary Section */}
+              <div className="rounded-xl border border-stone-200 overflow-hidden">
+                <div className="px-4 py-2.5 bg-stone-50 border-b border-stone-200 text-xs font-bold uppercase tracking-wider text-stone-600">
+                  Work Executed Today
+                </div>
+                <div className="p-4 text-sm text-stone-800 leading-relaxed whitespace-pre-wrap bg-white">
                   {photoReport.workSummary}
                 </div>
               </div>
-              {photoReport.nextDayPlan && (
-                <div>
-                  <p className="text-xs font-semibold text-slate-500 uppercase mb-1">Tomorrow&apos;s Plan</p>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800">
-                    {photoReport.nextDayPlan}
+
+              {/* Next Day Plan & Delays */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="rounded-xl border border-stone-200 overflow-hidden">
+                  <div className="px-4 py-2 bg-stone-50 border-b border-stone-200 text-xs font-bold uppercase tracking-wider text-stone-600">
+                    Tomorrow&apos;s Work Plan
+                  </div>
+                  <div className="p-3.5 text-sm text-stone-700 bg-white">
+                    {photoReport.nextDayPlan || <span className="text-stone-400 italic">No plan recorded</span>}
                   </div>
                 </div>
-              )}
-              {photoReport.delaysAndReasons && (
-                <div>
-                  <p className="text-xs font-semibold text-rose-600 uppercase mb-1">Delays / Issues</p>
-                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-800">
-                    {photoReport.delaysAndReasons}
+                <div className="rounded-xl border border-stone-200 overflow-hidden">
+                  <div className="px-4 py-2 bg-stone-50 border-b border-stone-200 text-xs font-bold uppercase tracking-wider text-stone-600">
+                    Delays / Bottlenecks
+                  </div>
+                  <div className={`p-3.5 text-sm ${photoReport.delaysAndReasons ? 'bg-rose-50/50 text-rose-800 font-medium' : 'bg-white text-stone-400 italic'}`}>
+                    {photoReport.delaysAndReasons || 'No delays reported'}
                   </div>
                 </div>
-              )}
-            </div>
+              </div>
 
-            <div className="border-t border-slate-100 pt-4 space-y-3">
-              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                <Camera className="w-4 h-4 text-amber-600" /> Site Progress Photos
-              </h3>
-
-              {!reportPhotos?.length ? (
-                <p className="text-xs text-slate-500 py-2">No photos attached to this report yet.</p>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {reportPhotos.map((p) => (
-                    <div key={p.id} className="rounded-xl border border-slate-200 overflow-hidden bg-slate-50">
-                      {photoUrls[p.id] ? (
-                        <img src={photoUrls[p.id]} alt={p.caption || p.fileName} className="w-full h-44 object-cover" />
-                      ) : (
-                        <div className="w-full h-44 flex items-center justify-center text-xs text-slate-400">Loading photo...</div>
-                      )}
-                      <div className="p-2.5 text-xs text-slate-700 font-medium truncate">
-                        {p.caption || p.fileName}
-                      </div>
+              {/* Site Photo Proof Gallery */}
+              <div className="rounded-xl border border-stone-200 overflow-hidden">
+                <div className="px-4 py-2.5 bg-stone-50 border-b border-stone-200 flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-stone-600 flex items-center gap-1.5">
+                    <Camera className="w-4 h-4 text-amber-600" /> Site Photo Proof ({reportPhotos?.length ?? 0})
+                  </span>
+                </div>
+                <div className="p-4 space-y-4 bg-white">
+                  {!reportPhotos?.length ? (
+                    <div className="py-5 text-center text-xs text-stone-500 bg-stone-50 rounded-xl border border-dashed border-stone-300">
+                      No site photos attached to this report yet.
                     </div>
-                  ))}
-                </div>
-              )}
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {reportPhotos.map((p) => (
+                        <div key={p.id} className="rounded-xl border border-stone-200 overflow-hidden bg-stone-50 shadow-xs">
+                          {photoUrls[p.id] ? (
+                            <img src={photoUrls[p.id]} alt={p.caption || p.fileName} className="w-full h-48 object-cover" />
+                          ) : (
+                            <div className="w-full h-48 flex items-center justify-center text-xs text-stone-400">Loading photo...</div>
+                          )}
+                          <div className="px-3 py-2 text-xs text-stone-700 font-medium truncate bg-white border-t border-stone-100">
+                            {p.caption || p.fileName}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
 
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (!photoFile) return;
-                  uploadPhotoMut.mutate({ reportId: photoReport.id, file: photoFile, caption: photoCaption || undefined });
-                }}
-                className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap gap-2.5 items-end"
-              >
-                <div className="flex-1 min-w-[180px]">
-                  <label className="block text-xs font-medium text-slate-600 mb-1">Add Photo Proof (JPG / PNG / WEBP)</label>
-                  <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)} className="w-full text-xs" />
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!photoFile) return;
+                      uploadPhotoMut.mutate({ reportId: photoReport.id, file: photoFile, caption: photoCaption || undefined });
+                    }}
+                    className="p-3 rounded-xl bg-stone-50 border border-stone-200 flex flex-wrap gap-2.5 items-center"
+                  >
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      required
+                      onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)}
+                      className="flex-1 min-w-[180px] text-xs text-stone-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-stone-900 file:text-white"
+                    />
+                    <input
+                      placeholder="Photo caption (optional)"
+                      value={photoCaption}
+                      onChange={(e) => setPhotoCaption(e.target.value)}
+                      className="px-3 py-1.5 border border-stone-300 rounded-lg text-xs bg-white"
+                    />
+                    <button
+                      type="submit"
+                      disabled={uploadPhotoMut.isPending}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#B86628] text-white text-xs font-semibold hover:bg-[#9f5620]"
+                    >
+                      <Upload className="w-3.5 h-3.5" /> {uploadPhotoMut.isPending ? 'Uploading...' : 'Attach Photo'}
+                    </button>
+                  </form>
                 </div>
-                <input placeholder="Caption (optional)" value={photoCaption} onChange={(e) => setPhotoCaption(e.target.value)} className="px-3 py-1.5 border border-slate-300 rounded text-xs bg-white" />
-                <button type="submit" disabled={uploadPhotoMut.isPending} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold">
-                  <Upload className="w-3.5 h-3.5" /> {uploadPhotoMut.isPending ? 'Uploading...' : 'Upload'}
+              </div>
+
+              {/* Action Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-stone-100">
+                <button
+                  type="button"
+                  onClick={() => setPhotoReport(null)}
+                  className="px-4 py-2 rounded-lg border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-50"
+                >
+                  Close
                 </button>
-              </form>
+                <div className="flex flex-wrap gap-2">
+                  {(photoReport.status === 'DRAFT' || photoReport.status === 'RETURNED') && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (confirm('Delete this draft report?')) {
+                            deleteDprMut.mutate(photoReport.id, { onSuccess: () => setPhotoReport(null) });
+                          }
+                        }}
+                        className="px-4 py-2 rounded-lg border border-rose-200 text-rose-600 text-xs font-semibold hover:bg-rose-50 inline-flex items-center gap-1.5"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" /> Delete Draft
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => reviewMut.mutate({ id: photoReport.id, action: 'submit' }, { onSuccess: (updated) => setPhotoReport(updated) })}
+                        className="px-4 py-2 rounded-lg bg-[#181614] text-white text-xs font-semibold hover:bg-stone-800 inline-flex items-center gap-1.5"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5 text-amber-400" /> Submit for Approval
+                      </button>
+                    </>
+                  )}
+                  {photoReport.status === 'SUBMITTED' && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => reviewMut.mutate({ id: photoReport.id, action: 'return' }, { onSuccess: (updated) => setPhotoReport(updated) })}
+                        className="px-4 py-2 rounded-lg bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700"
+                      >
+                        Send Back
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => reviewMut.mutate({ id: photoReport.id, action: 'approve' }, { onSuccess: (updated) => setPhotoReport(updated) })}
+                        className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 inline-flex items-center gap-1.5"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Approve Report
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         </div>

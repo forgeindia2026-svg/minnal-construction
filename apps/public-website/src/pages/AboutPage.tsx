@@ -4,9 +4,9 @@ import { Link } from 'react-router-dom';
 export function AboutPage() {
   return (
     <div>
-      <section className="bg-gradient-to-br from-amber-50 via-stone-50 to-white border-b border-stone-200 text-stone-900 py-12 sm:py-16">
+      <section className="bg-gradient-to-br from-amber-50 via-stone-50 to-white border-b border-stone-200 text-stone-900 pt-5 pb-10 sm:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <span className="inline-block px-3 py-1 rounded-full bg-amber-100 text-[#B86628] text-xs font-bold uppercase tracking-widest">
+          <span className="inline-block mt-0 px-3 py-1 rounded-full bg-amber-100 text-[#B86628] text-xs font-bold uppercase tracking-widest">
             About Minnal Constructions
           </span>
           <h1 className="text-3xl sm:text-4xl font-bold mt-3 max-w-2xl text-stone-900">

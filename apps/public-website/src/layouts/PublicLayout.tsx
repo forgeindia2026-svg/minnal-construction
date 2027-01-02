@@ -1,6 +1,7 @@
-import { Phone, Mail, MapPin, Menu, X } from 'lucide-react';
+import { Clapperboard, Phone, Mail, MapPin, Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
+import { ReelsViewerModal } from '../components/ReelsViewerModal';
 
 const NAV_LINKS = [
   { to: '/', label: 'Home' },
@@ -13,6 +14,7 @@ const NAV_LINKS = [
 
 export function PublicLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [reelsOpen, setReelsOpen] = useState(false);
 
   return (
     <div className="min-h-screen flex flex-col bg-stone-50 text-stone-900">
@@ -54,6 +56,14 @@ export function PublicLayout() {
           </nav>
 
           <div className="hidden lg:flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setReelsOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-stone-900 border border-stone-700 text-amber-400 text-sm font-semibold hover:bg-stone-800 transition-colors"
+              title="Watch Site Reels"
+            >
+              <Clapperboard className="w-4 h-4" /> Reels
+            </button>
             <Link
               to="/track"
               className="px-3.5 py-2 rounded-md border border-stone-700 text-stone-200 text-sm font-medium hover:bg-stone-800 transition-colors"
@@ -68,13 +78,24 @@ export function PublicLayout() {
             </Link>
           </div>
 
-          <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="lg:hidden p-2 rounded-md text-stone-200 hover:bg-stone-800"
-            aria-label="Toggle Menu"
-          >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+          <div className="lg:hidden flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setReelsOpen(true)}
+              className="p-2 rounded-md text-amber-400 hover:bg-stone-800 relative"
+              aria-label="Watch Reels"
+              title="Watch Reels"
+            >
+              <Clapperboard className="w-5 h-5" />
+            </button>
+            <button
+              onClick={() => setMobileOpen(!mobileOpen)}
+              className="p-2 rounded-md text-stone-200 hover:bg-stone-800"
+              aria-label="Toggle Menu"
+            >
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -187,6 +208,9 @@ export function PublicLayout() {
       >
         <Phone className="w-4 h-4" /> Free Site Visit
       </Link>
+
+      {/* Instagram-style Fullscreen Reels Viewer */}
+      <ReelsViewerModal open={reelsOpen} onClose={() => setReelsOpen(false)} />
     </div>
   );
 }

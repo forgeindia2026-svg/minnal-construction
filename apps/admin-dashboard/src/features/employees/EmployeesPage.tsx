@@ -119,7 +119,23 @@ export function EmployeesPage() {
         notes: notes || undefined,
       };
       if (editing) {
-        return cmsApi.updateEmployee(editing.id, payload);
+        const updated = await cmsApi.updateEmployee(editing.id, payload);
+        if (loginPassword.trim().length >= 6) {
+          const cleanDigits = phone.replace(/\D/g, '');
+          const loginEmail = email.trim() || `${cleanDigits || 'staff'}@minnal.local`;
+          try {
+            await cmsApi.createUser({
+              fullName: fullName.trim(),
+              email: loginEmail,
+              phone: phone.trim(),
+              password: loginPassword.trim(),
+              roleCodes: [loginRole],
+            });
+          } catch {
+            // Login account may already exist
+          }
+        }
+        return updated;
       }
       const created = await cmsApi.createEmployee(payload);
       if (loginPassword.trim().length >= 6) {
@@ -563,8 +579,7 @@ export function EmployeesPage() {
                 />
               </div>
 
-              {!editing && (
-                <div className="sm:col-span-2 p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
+              <div className="sm:col-span-2 p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
                   <div className="flex items-center gap-2">
                     <KeyRound className="w-4 h-4 text-[#B86628]" />
                     <span className="text-xs font-bold text-slate-900 uppercase tracking-wide">
@@ -620,7 +635,6 @@ export function EmployeesPage() {
                     Password kudutha, intha employee avanga <strong>Phone Number + Password</strong> potu Staff App &amp; Admin Portal-la login pannalam.
                   </p>
                 </div>
-              )}
             </div>
 
             <div className="flex justify-end gap-2 pt-2 border-t border-stone-100">

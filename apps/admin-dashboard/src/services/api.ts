@@ -3,8 +3,13 @@ import axios from 'axios';
 export const TOKEN_STORAGE_KEY = 'cms_access_token';
 export const REFRESH_STORAGE_KEY = 'cms_refresh_token';
 
+const FALLBACK_API_URL =
+  typeof window !== 'undefined' && window.location.hostname === 'localhost'
+    ? '/api/v1'
+    : 'https://minnal-construction.onrender.com/api/v1';
+
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
+  baseURL: import.meta.env.VITE_API_BASE_URL || FALLBACK_API_URL,
   headers: { 'Content-Type': 'application/json' },
 });
 

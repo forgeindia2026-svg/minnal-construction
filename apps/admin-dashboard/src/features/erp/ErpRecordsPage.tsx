@@ -279,13 +279,14 @@ export function ErpRecordsPage({ type }: { type: ErpRecordType }) {
 
             {cfg.showProject && (
               <div>
-                <label className="block text-xs font-semibold text-stone-600 mb-1">Project (Optional)</label>
+                <label className="block text-xs font-semibold text-stone-600 mb-1">Project *</label>
                 <select
+                  required
                   value={projectId}
                   onChange={(e) => setProjectId(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white"
                 >
-                  <option value="">General / All</option>
+                  <option value="">-- Select Project --</option>
                   {(projects?.content ?? []).map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.projectName}

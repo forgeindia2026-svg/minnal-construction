@@ -13,6 +13,7 @@ import com.construction.cms.finance.repository.SiteExpenseRepository;
 import com.construction.cms.finance.service.SiteFinanceService;
 import com.construction.cms.projects.entity.Project;
 import com.construction.cms.projects.repository.ProjectRepository;
+import com.construction.cms.projects.service.ProjectService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.data.domain.Pageable;
@@ -38,6 +39,7 @@ public class ErpModulesController {
     private final SiteExpenseRepository expenseRepo;
     private final ProjectRepository projectRepo;
     private final SiteFinanceService siteFinanceService;
+    private final ProjectService projectService;
 
     public ErpModulesController(
             ErpRecordRepository erpRepo,
@@ -45,7 +47,8 @@ public class ErpModulesController {
             SiteCustomerPaymentRepository paymentRepo,
             SiteExpenseRepository expenseRepo,
             ProjectRepository projectRepo,
-            SiteFinanceService siteFinanceService
+            SiteFinanceService siteFinanceService,
+            ProjectService projectService
     ) {
         this.erpRepo = erpRepo;
         this.entryRepo = entryRepo;
@@ -53,6 +56,7 @@ public class ErpModulesController {
         this.expenseRepo = expenseRepo;
         this.projectRepo = projectRepo;
         this.siteFinanceService = siteFinanceService;
+        this.projectService = projectService;
     }
 
     public record ErpRecordDto(
@@ -119,9 +123,14 @@ public class ErpModulesController {
             @RequestParam String type
     ) {
         Map<UUID, Project> pMap = projectMap(principal.getCompanyId());
+        Set<UUID> assigned = projectService.getAssignedProjectIds(principal);
+        boolean siteScopedType = "WAGE_SHEET".equals(type) || "SUBCONTRACT_LABOUR".equals(type) || "WORKER".equals(type);
         return ApiResponse.ok(
                 erpRepo.findByCompanyIdAndRecordTypeOrderByCreatedAtDesc(principal.getCompanyId(), type)
-                        .stream().map(r -> toDto(r, pMap)).toList()
+                        .stream()
+                        .filter(r -> assigned == null || !siteScopedType || (r.getProjectId() != null && assigned.contains(r.getProjectId())))
+                        .map(r -> toDto(r, pMap))
+                        .toList()
         );
     }
 

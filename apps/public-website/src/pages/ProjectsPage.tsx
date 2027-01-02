@@ -57,18 +57,18 @@ export function ProjectsPage() {
 
   return (
     <div>
-      <section className="bg-stone-900 text-white py-16">
+      <section className="bg-gradient-to-b from-stone-900 via-stone-900 to-stone-950 border-t border-amber-500/25 border-b border-stone-800 text-white py-6 sm:py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <span className="text-xs font-semibold uppercase tracking-widest text-amber-400">Portfolio</span>
-          <h1 className="text-3xl sm:text-4xl font-bold mt-2">Our Delivered &amp; Ongoing Projects</h1>
-          <p className="text-stone-300 mt-3 max-w-2xl">
+          <h1 className="text-2xl sm:text-4xl font-bold mt-1.5">Our Delivered &amp; Ongoing Projects</h1>
+          <p className="text-sm sm:text-base text-stone-300 mt-2 max-w-2xl">
             Explore residential villas, commercial spaces, and turnkey interior projects built across South India.
           </p>
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
-        <div className="flex flex-wrap gap-2 mb-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+        <div className="flex flex-wrap gap-2 mb-5 sm:mb-8">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}

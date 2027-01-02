@@ -15,7 +15,7 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
-import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AttendanceRecord, cmsApi } from '../../services/api';
 import { useAuth } from '../auth/AuthContext';
 
@@ -241,6 +241,56 @@ export function AttendancePage() {
   const [workerProjectId, setWorkerProjectId] = useState('');
   const [workerNotes, setWorkerNotes] = useState('');
 
+  // Live Camera Modal (works on both Desktop Webcam & Mobile Camera)
+  const [cameraTarget, setCameraTarget] = useState<'in' | 'out' | null>(null);
+  const [cameraError, setCameraError] = useState<string>('');
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+
+  const stopCameraStream = useCallback(() => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+  }, []);
+
+  const closeLiveCamera = useCallback(() => {
+    stopCameraStream();
+    setCameraTarget(null);
+    setCameraError('');
+  }, [stopCameraStream]);
+
+  const openLiveCamera = useCallback(async (target: 'in' | 'out') => {
+    setCameraError('');
+    setCameraTarget(target);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setCameraError('Live camera not supported in this browser. Please upload a photo below.');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false,
+      });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play().catch(() => {});
+      }
+    } catch {
+      setCameraError('Camera access blocked or no webcam detected. Allow camera permission or upload a photo below.');
+    }
+  }, []);
+
+  useEffect(() => {
+    if (cameraTarget && streamRef.current && videoRef.current && !videoRef.current.srcObject) {
+      videoRef.current.srcObject = streamRef.current;
+      videoRef.current.play().catch(() => {});
+    }
+  }, [cameraTarget]);
+
+  useEffect(() => () => stopCameraStream(), [stopCameraStream]);
+
   // Route / Ping History modal
   const [routeRecord, setRouteRecord] = useState<AttendanceRecord | null>(null);
   // Live Map Modal
@@ -315,9 +365,7 @@ export function AttendancePage() {
     };
   }, [myActive?.id, myActive?.status]);
 
-  const handlePhotoSelect = async (e: ChangeEvent<HTMLInputElement>, target: 'in' | 'out') => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const processCapturedFile = async (file: File, target: 'in' | 'out') => {
     setGpsError('');
     setGettingGps(true);
     try {
@@ -343,6 +391,32 @@ export function AttendancePage() {
     } finally {
       setGettingGps(false);
     }
+  };
+
+  const handlePhotoSelect = async (e: ChangeEvent<HTMLInputElement>, target: 'in' | 'out') => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    closeLiveCamera();
+    await processCapturedFile(file, target);
+  };
+
+  const snapCameraPhoto = async () => {
+    const video = videoRef.current;
+    const target = cameraTarget;
+    if (!video || !target) return;
+    const w = video.videoWidth || 1280;
+    const h = video.videoHeight || 720;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.drawImage(video, 0, 0, w, h);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+    if (!blob) return;
+    const file = new File([blob], `selfie-${Date.now()}.jpg`, { type: 'image/jpeg' });
+    closeLiveCamera();
+    await processCapturedFile(file, target);
   };
 
   const handleMyCheckIn = async () => {
@@ -607,17 +681,15 @@ export function AttendancePage() {
             </div>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <label className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold cursor-pointer">
+              <button
+                type="button"
+                onClick={() => openLiveCamera('in')}
+                disabled={gettingGps}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold cursor-pointer disabled:opacity-50"
+              >
                 <Camera className="w-4 h-4" />
                 {gettingGps ? 'Detecting GPS...' : checkInCapture ? 'Retake Check-In Photo' : '1. Capture / Upload Check-In Photo *'}
-                <input
-                  type="file"
-                  accept="image/*"
-                  capture="user"
-                  onChange={(e) => handlePhotoSelect(e, 'in')}
-                  className="hidden"
-                />
-              </label>
+              </button>
 
               <button
                 onClick={handleMyCheckIn}
@@ -1014,17 +1086,15 @@ export function AttendancePage() {
             <p className="text-xs text-slate-500">
               Capture or upload your check-out photo. Live GPS &amp; timestamp will be stamped automatically before completing Check-Out.
             </p>
-            <label className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold cursor-pointer">
+            <button
+              type="button"
+              onClick={() => openLiveCamera('out')}
+              disabled={gettingGps}
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold cursor-pointer disabled:opacity-50"
+            >
               <Camera className="w-4 h-4" />
               {gettingGps ? 'Detecting GPS...' : checkOutCapture ? 'Retake Check-Out Photo' : 'Capture / Upload Check-Out Photo *'}
-              <input
-                type="file"
-                accept="image/*"
-                capture="user"
-                onChange={(e) => handlePhotoSelect(e, 'out')}
-                className="hidden"
-              />
-            </label>
+            </button>
             {checkOutCapture && (
               <div className="rounded-xl overflow-hidden border border-stone-200 bg-black">
                 <img src={checkOutCapture.previewUrl} alt="Check-out GPS preview" className="w-full max-h-64 object-contain" />
@@ -1228,6 +1298,56 @@ export function AttendancePage() {
             </div>
             <div className="bg-black flex items-center justify-center max-h-[75vh]">
               <img src={photoModal.url} alt={photoModal.title} className="max-h-[75vh] w-auto object-contain" />
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Live Camera Modal */}
+      {cameraTarget && (
+        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+          <div className="bg-stone-950 text-white rounded-2xl max-w-md w-full overflow-hidden border border-stone-800 shadow-2xl">
+            <div className="px-4 py-3 border-b border-stone-800 flex items-center justify-between">
+              <h3 className="text-sm font-bold flex items-center gap-2">
+                <Camera className="w-4 h-4 text-amber-400" />
+                {cameraTarget === 'in' ? 'Check-In Selfie Camera' : 'Check-Out Selfie Camera'}
+              </h3>
+              <button type="button" onClick={closeLiveCamera} className="p-1 text-stone-400 hover:text-white">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-4 space-y-4">
+              {cameraError ? (
+                <div className="p-4 rounded-xl bg-rose-950/60 border border-rose-800 text-xs text-rose-200 text-center">
+                  {cameraError}
+                </div>
+              ) : (
+                <div className="relative rounded-xl overflow-hidden bg-black border border-stone-800 aspect-video flex items-center justify-center">
+                  <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
+                </div>
+              )}
+
+              <div className="flex flex-col gap-2.5">
+                {!cameraError && (
+                  <button
+                    type="button"
+                    onClick={snapCameraPhoto}
+                    className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold inline-flex items-center justify-center gap-2"
+                  >
+                    <Camera className="w-4 h-4" /> Capture Photo
+                  </button>
+                )}
+                <label className="w-full py-2.5 rounded-xl border border-stone-700 bg-stone-900 hover:bg-stone-800 text-stone-200 text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer">
+                  <ImageIcon className="w-4 h-4 text-amber-400" />
+                  Or Choose Photo from Device
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="user"
+                    onChange={(e) => handlePhotoSelect(e, cameraTarget)}
+                    className="hidden"
+                  />
+                </label>
+              </div>
             </div>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Film, Trash2, Upload } from 'lucide-react';
+import { HelpCircle, Film, Trash2, Upload } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import { cmsApi } from '../../services/api';
 
@@ -17,9 +17,27 @@ export function WebsiteCmsPage() {
   const [reelCategory, setReelCategory] = useState('Residential');
   const [reelCaption, setReelCaption] = useState('');
   const [reelFile, setReelFile] = useState<File | null>(null);
+  const [faqQ, setFaqQ] = useState('');
+  const [faqA, setFaqA] = useState('');
   const [message, setMessage] = useState('');
 
   const { data: reels = [] } = useQuery({ queryKey: ['admin-reels'], queryFn: cmsApi.listAdminReels });
+  const { data: faqs = [] } = useQuery({ queryKey: ['erp-records', 'WEBSITE_FAQ'], queryFn: () => cmsApi.listErpRecords('WEBSITE_FAQ') });
+
+  const faqMut = useMutation({
+    mutationFn: () => cmsApi.createErpRecord({ recordType: 'WEBSITE_FAQ', title: faqQ.trim(), notes: faqA.trim() }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['erp-records', 'WEBSITE_FAQ'] });
+      setMessage('FAQ published to Public Website!');
+      setFaqQ('');
+      setFaqA('');
+    },
+  });
+
+  const delFaqMut = useMutation({
+    mutationFn: (id: string) => cmsApi.deleteErpRecord(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['erp-records', 'WEBSITE_FAQ'] }),
+  });
 
   const reelMut = useMutation({
     mutationFn: cmsApi.uploadReel,
@@ -168,6 +186,69 @@ export function WebsiteCmsPage() {
                   onClick={() => delReelMut.mutate(r.id)}
                   className="p-2 rounded-lg text-rose-600 hover:bg-rose-50"
                   title="Delete Reel"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Frequently Asked Questions (Manual Entry) */}
+      <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-4">
+        <div className="flex items-center gap-2">
+          <HelpCircle className="w-5 h-5 text-[#B86628]" />
+          <div>
+            <h2 className="font-bold text-slate-900">Frequently Asked Questions (FAQ)</h2>
+            <p className="text-xs text-slate-500">Add custom questions &amp; answers to show on the Public Website.</p>
+          </div>
+        </div>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!faqQ.trim() || !faqA.trim()) return;
+            faqMut.mutate();
+          }}
+          className="space-y-3"
+        >
+          <input
+            required
+            placeholder="Question (e.g., How long does it take to build a 2,000 sq.ft house?)"
+            value={faqQ}
+            onChange={(e) => setFaqQ(e.target.value)}
+            className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm"
+          />
+          <textarea
+            required
+            rows={3}
+            placeholder="Answer..."
+            value={faqA}
+            onChange={(e) => setFaqA(e.target.value)}
+            className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm"
+          />
+          <button
+            type="submit"
+            disabled={faqMut.isPending}
+            className="px-4 py-2 rounded-lg bg-[#181614] text-amber-300 text-sm font-semibold disabled:opacity-50"
+          >
+            {faqMut.isPending ? 'Saving...' : 'Add FAQ'}
+          </button>
+        </form>
+
+        {faqs.length > 0 && (
+          <div className="space-y-2 pt-2 border-t border-slate-100">
+            {faqs.map((f) => (
+              <div key={f.id} className="p-3.5 rounded-xl bg-[#FAF7F0] border border-stone-200 flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="font-semibold text-sm text-slate-900">{f.title}</div>
+                  <div className="text-xs text-slate-600 mt-1">{f.notes}</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => delFaqMut.mutate(f.id)}
+                  className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 shrink-0"
+                  title="Delete FAQ"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>

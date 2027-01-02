@@ -1,5 +1,7 @@
+import { useQuery } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
+import { publicApi } from '../services/api';
 
 const FAQS = [
   {
@@ -26,6 +28,12 @@ const FAQS = [
 
 export function FaqSection() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
+  const { data: liveFaqs } = useQuery({
+    queryKey: ['public-faqs'],
+    queryFn: publicApi.getFaqs,
+    retry: false,
+  });
+  const items = liveFaqs && liveFaqs.length > 0 ? liveFaqs : FAQS;
 
   return (
     <section className="bg-white py-16 sm:py-20 border-t border-stone-200">
@@ -43,7 +51,7 @@ export function FaqSection() {
         </div>
 
         <div className="space-y-3">
-          {FAQS.map((item, idx) => {
+          {items.map((item, idx) => {
             const isOpen = openIdx === idx;
             return (
               <div

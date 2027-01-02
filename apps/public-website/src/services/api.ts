@@ -88,6 +88,10 @@ export const publicApi = {
     const res = await api.get<{ data: PublicReel[] }>('/public/reels');
     return res.data.data;
   },
+  getFaqs: async (): Promise<{ id: string; q: string; a: string }[]> => {
+    const res = await api.get<ApiEnvelope<{ id: string; q: string; a: string }[]>>('/public/faqs');
+    return res.data.data;
+  },
   getReelMediaUrl: (id: string) => `${API_BASE}/public/reels/${id}/media`,
 };
 

@@ -9,6 +9,7 @@ import java.util.UUID;
 
 public interface ErpRecordRepository extends JpaRepository<ErpRecord, UUID> {
     List<ErpRecord> findByCompanyIdAndRecordTypeOrderByCreatedAtDesc(UUID companyId, String recordType);
+    List<ErpRecord> findByRecordTypeOrderByCreatedAtAsc(String recordType);
     List<ErpRecord> findByCompanyIdOrderByCreatedAtDesc(UUID companyId);
     Optional<ErpRecord> findByIdAndCompanyId(UUID id, UUID companyId);
 }

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, Camera, ClipboardList, Plus, Trash2, Upload, X } from 'lucide-react';
+import { AlertTriangle, Camera, ClipboardList, Eye, Plus, Trash2, Upload, X } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
 import { cmsApi, SiteReport } from '../../services/api';
 
@@ -222,7 +222,7 @@ export function SiteReportsPage() {
                   </div>
                   <div className="flex flex-wrap gap-2 pt-1">
                     <button onClick={() => setPhotoReport(r)} className="flex-1 py-2 px-3 rounded-xl bg-white text-slate-900 font-semibold text-xs inline-flex items-center justify-center gap-1">
-                      <Camera className="w-3.5 h-3.5" /> Photos
+                      <Eye className="w-3.5 h-3.5" /> View Report
                     </button>
                     {r.status === 'DRAFT' && (
                       <button onClick={() => reviewMut.mutate({ id: r.id, action: 'submit' })} className="flex-1 py-2 px-3 rounded-xl bg-amber-400 text-stone-950 font-bold text-xs">Submit</button>
@@ -266,15 +266,23 @@ export function SiteReportsPage() {
                 reports.content.map((r) => (
                   <tr key={r.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3 font-mono text-xs">{r.reportDate}</td>
-                    <td className="px-4 py-3 max-w-md truncate">{r.workSummary}</td>
+                    <td className="px-4 py-3 max-w-md truncate">
+                      <button
+                        type="button"
+                        onClick={() => setPhotoReport(r)}
+                        className="text-left font-medium text-slate-900 hover:text-amber-700 hover:underline truncate max-w-full"
+                      >
+                        {r.workSummary}
+                      </button>
+                    </td>
                     <td className="px-4 py-3">{r.workforceCount}</td>
                     <td className="px-4 py-3"><span className="px-2 py-0.5 rounded-full text-xs bg-slate-100 text-slate-700">{r.status}</span></td>
                     <td className="px-4 py-3 flex flex-wrap gap-1.5">
                       <button
                         onClick={() => setPhotoReport(r)}
-                        className="text-xs px-2.5 py-1 rounded border border-slate-200 hover:bg-slate-100 inline-flex items-center gap-1"
+                        className="text-xs px-2.5 py-1 rounded border border-slate-200 hover:bg-slate-100 inline-flex items-center gap-1 font-medium text-slate-700"
                       >
-                        <Camera className="w-3 h-3" /> Photos
+                        <Eye className="w-3 h-3" /> View
                       </button>
                       {r.status === 'DRAFT' && (
                         <button onClick={() => reviewMut.mutate({ id: r.id, action: 'submit' })} className="text-xs px-2.5 py-1 rounded bg-slate-900 text-white">Submit</button>
@@ -577,57 +585,111 @@ export function SiteReportsPage() {
           </form>
         </div>
       )}
-      {/* DPR Photos Modal */}
-      {photoReport && (
-        <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+      {/* Full DPR Details & Photos Modal */}
+      {photoReport && (() => {
+        const proj = projects?.content.find((p) => p.id === photoReport.projectId);
+        const site = sites?.content.find((s) => s.id === photoReport.siteId);
+        return (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="flex items-start justify-between border-b border-slate-100 pb-3">
               <div>
-                <span className="text-xs font-mono text-slate-500">{photoReport.reportDate}</span>
-                <h2 className="text-lg font-bold text-slate-900">Site Progress Photos</h2>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-mono text-slate-500">{photoReport.reportDate}</span>
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">{photoReport.status}</span>
+                </div>
+                <h2 className="text-lg font-bold text-slate-900 mt-0.5">Daily Site Report Details</h2>
+                {(proj || site) && (
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {proj ? `${proj.projectCode} - ${proj.projectName}` : ''}{site ? ` • ${site.siteName}` : ''}
+                  </p>
+                )}
               </div>
-              <button type="button" onClick={() => setPhotoReport(null)}><X className="w-5 h-5" /></button>
+              <button type="button" onClick={() => setPhotoReport(null)} className="p-1.5 rounded-lg hover:bg-slate-100"><X className="w-5 h-5" /></button>
             </div>
 
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!photoFile) return;
-                uploadPhotoMut.mutate({ reportId: photoReport.id, file: photoFile, caption: photoCaption || undefined });
-              }}
-              className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap gap-3 items-end"
-            >
-              <div className="flex-1 min-w-[180px]">
-                <label className="block text-xs font-medium text-slate-600 mb-1">Select Photo (JPG / PNG / WEBP)</label>
-                <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)} className="w-full text-xs" />
+            <div className="grid grid-cols-2 gap-3">
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <p className="text-[11px] font-semibold uppercase text-slate-500">Total Workers</p>
+                <p className="text-base font-bold text-slate-900 mt-0.5">{photoReport.workforceCount}</p>
               </div>
-              <input placeholder="Caption (e.g. Slab concreting)" value={photoCaption} onChange={(e) => setPhotoCaption(e.target.value)} className="px-3 py-1.5 border border-slate-300 rounded text-sm bg-white" />
-              <button type="submit" disabled={uploadPhotoMut.isPending} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold">
-                <Upload className="w-3.5 h-3.5" /> {uploadPhotoMut.isPending ? 'Uploading...' : 'Upload'}
-              </button>
-            </form>
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <p className="text-[11px] font-semibold uppercase text-slate-500">Weather</p>
+                <p className="text-base font-bold text-slate-900 mt-0.5">{photoReport.weather || '—'}</p>
+              </div>
+            </div>
 
-            {!reportPhotos?.length ? (
-              <p className="text-sm text-slate-500 text-center py-6">No photos uploaded for this DPR yet.</p>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {reportPhotos.map((p) => (
-                  <div key={p.id} className="rounded-xl border border-slate-200 overflow-hidden bg-slate-50">
-                    {photoUrls[p.id] ? (
-                      <img src={photoUrls[p.id]} alt={p.caption || p.fileName} className="w-full h-44 object-cover" />
-                    ) : (
-                      <div className="w-full h-44 flex items-center justify-center text-xs text-slate-400">Loading photo...</div>
-                    )}
-                    <div className="p-2.5 text-xs text-slate-700 font-medium truncate">
-                      {p.caption || p.fileName}
-                    </div>
-                  </div>
-                ))}
+            <div className="space-y-3">
+              <div>
+                <p className="text-xs font-semibold text-slate-500 uppercase mb-1">Work Completed Today</p>
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 whitespace-pre-wrap">
+                  {photoReport.workSummary}
+                </div>
               </div>
-            )}
+              {photoReport.nextDayPlan && (
+                <div>
+                  <p className="text-xs font-semibold text-slate-500 uppercase mb-1">Tomorrow&apos;s Plan</p>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800">
+                    {photoReport.nextDayPlan}
+                  </div>
+                </div>
+              )}
+              {photoReport.delaysAndReasons && (
+                <div>
+                  <p className="text-xs font-semibold text-rose-600 uppercase mb-1">Delays / Issues</p>
+                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-800">
+                    {photoReport.delaysAndReasons}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="border-t border-slate-100 pt-4 space-y-3">
+              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                <Camera className="w-4 h-4 text-amber-600" /> Site Progress Photos
+              </h3>
+
+              {!reportPhotos?.length ? (
+                <p className="text-xs text-slate-500 py-2">No photos attached to this report yet.</p>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {reportPhotos.map((p) => (
+                    <div key={p.id} className="rounded-xl border border-slate-200 overflow-hidden bg-slate-50">
+                      {photoUrls[p.id] ? (
+                        <img src={photoUrls[p.id]} alt={p.caption || p.fileName} className="w-full h-44 object-cover" />
+                      ) : (
+                        <div className="w-full h-44 flex items-center justify-center text-xs text-slate-400">Loading photo...</div>
+                      )}
+                      <div className="p-2.5 text-xs text-slate-700 font-medium truncate">
+                        {p.caption || p.fileName}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!photoFile) return;
+                  uploadPhotoMut.mutate({ reportId: photoReport.id, file: photoFile, caption: photoCaption || undefined });
+                }}
+                className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap gap-2.5 items-end"
+              >
+                <div className="flex-1 min-w-[180px]">
+                  <label className="block text-xs font-medium text-slate-600 mb-1">Add Photo Proof (JPG / PNG / WEBP)</label>
+                  <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)} className="w-full text-xs" />
+                </div>
+                <input placeholder="Caption (optional)" value={photoCaption} onChange={(e) => setPhotoCaption(e.target.value)} className="px-3 py-1.5 border border-slate-300 rounded text-xs bg-white" />
+                <button type="submit" disabled={uploadPhotoMut.isPending} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold">
+                  <Upload className="w-3.5 h-3.5" /> {uploadPhotoMut.isPending ? 'Uploading...' : 'Upload'}
+                </button>
+              </form>
+            </div>
           </div>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

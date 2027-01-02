@@ -226,6 +226,7 @@ export interface SiteReport {
   workforceCount: number;
   delaysAndReasons?: string;
   safetyObservations?: string;
+  nextDayPlan?: string;
   status: string;
 }
 

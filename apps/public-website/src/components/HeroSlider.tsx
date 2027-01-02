@@ -77,24 +77,6 @@ export function HeroSlider() {
             </Link>
           </div>
         </div>
-
-        {/* Floating Stat Bar */}
-        <div className="mt-10 sm:mt-14 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          {[
-            { value: '120+', label: 'Projects Delivered' },
-            { value: '98%', label: 'On-Time Handover' },
-            { value: '100%', label: 'Daily Site Reporting' },
-            { value: '10-Yr', label: 'Structural Warranty' },
-          ].map((stat) => (
-            <div
-              key={stat.label}
-              className="p-4 sm:p-5 rounded-2xl bg-stone-900/75 backdrop-blur-md border border-white/15"
-            >
-              <p className="text-xl sm:text-3xl font-bold text-amber-400 font-display">{stat.value}</p>
-              <p className="text-xs sm:text-sm text-stone-300 mt-1">{stat.label}</p>
-            </div>
-          ))}
-        </div>
       </div>
     </section>
   );

@@ -15,6 +15,24 @@ export function AboutPage() {
           <p className="text-stone-600 mt-4 max-w-2xl leading-relaxed">
             Founded in 2011, Minnal Constructions has delivered over 120 residential villas, commercial complexes, and turnkey interiors across Tamil Nadu with zero hidden costs.
           </p>
+
+          {/* Key Company Stats */}
+          <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            {[
+              { value: '120+', label: 'Projects Delivered' },
+              { value: '98%', label: 'On-Time Handover' },
+              { value: '100%', label: 'Daily Site Reporting' },
+              { value: '10-Yr', label: 'Structural Warranty' },
+            ].map((stat) => (
+              <div
+                key={stat.label}
+                className="p-4 sm:p-5 rounded-2xl bg-white border border-stone-200/80 shadow-sm"
+              >
+                <p className="text-xl sm:text-3xl font-bold text-amber-600 font-display">{stat.value}</p>
+                <p className="text-xs sm:text-sm text-stone-600 mt-1 font-medium">{stat.label}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

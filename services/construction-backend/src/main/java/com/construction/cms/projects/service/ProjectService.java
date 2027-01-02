@@ -77,6 +77,18 @@ public class ProjectService {
     }
 
     @Transactional
+    public ProjectResponse updateProject(UUID companyId, UUID userId, UUID id, ProjectDtos.ProjectUpdateRequest req) {
+        Project p = findOwned(companyId, id);
+        if (req.projectName() != null && !req.projectName().isBlank()) p.setProjectName(req.projectName().trim());
+        if (req.city() != null) p.setCity(req.city().trim());
+        if (req.contractValue() != null) p.setContractValue(req.contractValue());
+        if (req.approvedBudget() != null) p.setApprovedBudget(req.approvedBudget());
+        p.setUpdatedBy(userId);
+        p.setUpdatedAt(Instant.now());
+        return toResponse(projectRepo.save(p));
+    }
+
+    @Transactional
     public ProjectResponse updateStatus(UUID companyId, UUID userId, UUID id, ProjectStatusRequest req) {
         Project p = findOwned(companyId, id);
         p.setStatus(req.status().toUpperCase());

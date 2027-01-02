@@ -26,6 +26,13 @@ public class ProjectDtos {
             String priority
     ) {}
 
+    public record ProjectUpdateRequest(
+            String projectName,
+            String city,
+            BigDecimal contractValue,
+            BigDecimal approvedBudget
+    ) {}
+
     public record ProjectResponse(
             UUID id,
             String projectCode,

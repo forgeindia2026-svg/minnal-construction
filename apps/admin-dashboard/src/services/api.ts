@@ -495,6 +495,13 @@ export const cmsApi = {
     const res = await api.post<ApiEnvelope<Project>>('/projects', payload);
     return res.data.data;
   },
+  updateProject: async (
+    id: string,
+    payload: { projectName?: string; city?: string; contractValue?: number; approvedBudget?: number }
+  ) => {
+    const res = await api.patch<ApiEnvelope<Project>>(`/projects/${id}`, payload);
+    return res.data.data;
+  },
   updateProjectStatus: async (id: string, status: string) => {
     const res = await api.patch<ApiEnvelope<Project>>(`/projects/${id}/status`, { status });
     return res.data.data;

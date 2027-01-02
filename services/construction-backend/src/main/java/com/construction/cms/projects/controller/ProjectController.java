@@ -54,6 +54,16 @@ public class ProjectController {
         return ApiResponse.ok(projectService.get(principal.getCompanyId(), id));
     }
 
+    @PatchMapping("/{id}")
+    @PreAuthorize("hasAuthority('project.update')")
+    public ApiResponse<ProjectResponse> update(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable UUID id,
+            @RequestBody ProjectDtos.ProjectUpdateRequest req
+    ) {
+        return ApiResponse.ok("Project updated", projectService.updateProject(principal.getCompanyId(), principal.getUserId(), id, req));
+    }
+
     @PatchMapping("/{id}/status")
     @PreAuthorize("hasAuthority('project.update')")
     public ApiResponse<ProjectResponse> updateStatus(

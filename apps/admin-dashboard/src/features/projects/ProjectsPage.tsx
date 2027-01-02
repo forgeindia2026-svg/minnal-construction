@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, IndianRupee, Layers, MapPin, Plus, Share2, X } from 'lucide-react';
+import { Check, IndianRupee, Layers, MapPin, Pencil, Plus, Share2, X } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import { cmsApi, Project } from '../../services/api';
 import { SiteFinanceModal } from './SiteFinanceModal';
@@ -19,6 +19,11 @@ export function ProjectsPage() {
 
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [financeProject, setFinanceProject] = useState<Project | null>(null);
+  const [editProject, setEditProject] = useState<Project | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editCity, setEditCity] = useState('');
+  const [editContract, setEditContract] = useState('');
+  const [editBudget, setEditBudget] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [stageName, setStageName] = useState('');
   const [siteName, setSiteName] = useState('');
@@ -46,6 +51,24 @@ export function ProjectsPage() {
     mutationFn: ({ id, status }: { id: string; status: string }) => cmsApi.updateProjectStatus(id, status),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['projects'] }),
   });
+
+  const editMut = useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: { projectName?: string; city?: string; contractValue?: number; approvedBudget?: number } }) =>
+      cmsApi.updateProject(id, payload),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['projects'] });
+      qc.invalidateQueries({ queryKey: ['company-finance-summary'] });
+      setEditProject(null);
+    },
+  });
+
+  const openEdit = (p: Project) => {
+    setEditProject(p);
+    setEditName(p.projectName);
+    setEditCity(p.city || '');
+    setEditContract(p.contractValue ? String(p.contractValue) : '');
+    setEditBudget(p.approvedBudget ? String(p.approvedBudget) : '');
+  };
 
   const addStageMut = useMutation({
     mutationFn: ({ projectId, name, stageOrder }: { projectId: string; name: string; stageOrder: number }) =>
@@ -200,6 +223,12 @@ export function ProjectsPage() {
                   </td>
                   <td className="px-4 py-3 flex flex-wrap gap-1.5">
                     <button
+                      onClick={() => openEdit(p)}
+                      className="text-xs px-2.5 py-1 rounded border border-slate-300 text-slate-700 hover:bg-slate-100 inline-flex items-center gap-1"
+                    >
+                      <Pencil className="w-3 h-3" /> Edit
+                    </button>
+                    <button
                       onClick={() => setFinanceProject(p)}
                       className="text-xs px-2.5 py-1 rounded bg-emerald-600 text-white hover:bg-emerald-700 inline-flex items-center gap-1"
                     >
@@ -227,6 +256,52 @@ export function ProjectsPage() {
       </div>
 
       {/* Create Project Modal */}
+      {editProject && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              editMut.mutate({
+                id: editProject.id,
+                payload: {
+                  projectName: editName,
+                  city: editCity,
+                  contractValue: editContract ? Number(editContract) : 0,
+                  approvedBudget: editBudget ? Number(editBudget) : 0,
+                },
+              });
+            }}
+            className="bg-white rounded-xl max-w-md w-full p-6 space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold">Edit Project</h2>
+              <button type="button" onClick={() => setEditProject(null)}><X className="w-5 h-5" /></button>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Project Name *</label>
+              <input required value={editName} onChange={(e) => setEditName(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm" />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">City</label>
+              <input value={editCity} onChange={(e) => setEditCity(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm" />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Contract Value (₹)</label>
+                <input type="number" value={editContract} onChange={(e) => setEditContract(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Approved Budget (Optional)</label>
+                <input type="number" value={editBudget} onChange={(e) => setEditBudget(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm" />
+              </div>
+            </div>
+            <button type="submit" disabled={editMut.isPending} className="w-full py-2.5 rounded-md bg-slate-900 text-white text-sm font-medium">
+              {editMut.isPending ? 'Saving...' : 'Save Changes'}
+            </button>
+          </form>
+        </div>
+      )}
+
       {showCreate && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
           <form onSubmit={handleCreate} className="bg-white rounded-xl max-w-md w-full p-6 space-y-4">
@@ -244,7 +319,7 @@ export function ProjectsPage() {
             <input placeholder="City" value={city} onChange={(e) => setCity(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm" />
             <div className="grid grid-cols-2 gap-3">
               <input type="number" placeholder="Contract Value (₹)" value={contractValue} onChange={(e) => setContractValue(e.target.value)} className="px-3 py-2 border border-slate-300 rounded-md text-sm" />
-              <input type="number" placeholder="Approved Budget (₹)" value={approvedBudget} onChange={(e) => setApprovedBudget(e.target.value)} className="px-3 py-2 border border-slate-300 rounded-md text-sm" />
+              <input type="number" placeholder="Approved Budget (Optional)" value={approvedBudget} onChange={(e) => setApprovedBudget(e.target.value)} className="px-3 py-2 border border-slate-300 rounded-md text-sm" />
             </div>
             <button type="submit" disabled={createMut.isPending} className="w-full py-2.5 rounded-md bg-slate-900 text-white text-sm font-medium">
               {createMut.isPending ? 'Creating...' : 'Create Project'}

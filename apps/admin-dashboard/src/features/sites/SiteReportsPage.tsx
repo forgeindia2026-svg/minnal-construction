@@ -19,6 +19,12 @@ export function SiteReportsPage() {
   const [workSummary, setWorkSummary] = useState('');
   const [workforceCount, setWorkforceCount] = useState('12');
   const [weather, setWeather] = useState('Clear');
+  const [nextDayPlan, setNextDayPlan] = useState('');
+  const [delaysAndReasons, setDelaysAndReasons] = useState('');
+  const [dprPhotos, setDprPhotos] = useState<File[]>([]);
+  const [dprPhotoCaption, setDprPhotoCaption] = useState('');
+  const [dprError, setDprError] = useState('');
+  const [dprSavingMode, setDprSavingMode] = useState<'draft' | 'submit'>('submit');
 
   const [showIssueModal, setShowIssueModal] = useState(false);
   const [issueProjectId, setIssueProjectId] = useState('');
@@ -59,11 +65,48 @@ export function SiteReportsPage() {
   });
 
   const createDprMut = useMutation({
-    mutationFn: cmsApi.createSiteReport,
+    mutationFn: async ({ mode }: { mode: 'draft' | 'submit' }) => {
+      let resolvedSiteId = siteId;
+      if (!resolvedSiteId && projectId) {
+        const proj = projects?.content.find((p) => p.id === projectId);
+        const createdSite = await cmsApi.createSite({
+          projectId,
+          siteName: proj ? `${proj.projectName} - Main Site` : 'Main Site',
+          address: proj?.city,
+        });
+        resolvedSiteId = createdSite.id;
+        qc.invalidateQueries({ queryKey: ['sites'] });
+      }
+      const created = await cmsApi.createSiteReport({
+        projectId,
+        siteId: resolvedSiteId,
+        reportDate,
+        weather,
+        workSummary,
+        workforceCount: Number(workforceCount) || 0,
+        nextDayPlan: nextDayPlan.trim() || undefined,
+        delaysAndReasons: delaysAndReasons.trim() || undefined,
+      });
+      for (const file of dprPhotos) {
+        await cmsApi.uploadReportPhoto(created.id, file, dprPhotoCaption.trim() || undefined);
+      }
+      if (mode === 'submit') {
+        await cmsApi.reviewSiteReport(created.id, 'submit');
+      }
+      return created;
+    },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['site-reports'] });
       setShowDprModal(false);
       setWorkSummary('');
+      setNextDayPlan('');
+      setDelaysAndReasons('');
+      setDprPhotos([]);
+      setDprPhotoCaption('');
+      setDprError('');
+    },
+    onError: (err: any) => {
+      setDprError(err?.response?.data?.message || 'Could not save report. Please check all fields.');
     },
   });
 
@@ -94,16 +137,16 @@ export function SiteReportsPage() {
 
   const filteredSites = sites?.content.filter((s) => s.projectId === projectId) ?? [];
 
+  useEffect(() => {
+    if (projectId && filteredSites.length === 1 && !siteId) {
+      setSiteId(filteredSites[0].id);
+    }
+  }, [projectId, filteredSites, siteId]);
+
   const handleCreateDpr = (e: FormEvent) => {
     e.preventDefault();
-    createDprMut.mutate({
-      projectId,
-      siteId,
-      reportDate,
-      weather,
-      workSummary,
-      workforceCount: Number(workforceCount) || 0,
-    });
+    setDprError('');
+    createDprMut.mutate({ mode: dprSavingMode });
   };
 
   const handleCreateIssue = (e: FormEvent) => {
@@ -320,33 +363,180 @@ export function SiteReportsPage() {
 
       {/* New DPR Modal */}
       {showDprModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <form onSubmit={handleCreateDpr} className="bg-white rounded-xl max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="font-bold text-slate-900">Submit Daily Site Report</h2>
-              <button type="button" onClick={() => setShowDprModal(false)}><X className="w-4 h-4" /></button>
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <form onSubmit={handleCreateDpr} className="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">Daily Site Report (DPR)</h2>
+                <p className="text-xs text-slate-500">Enter today&apos;s work progress, workforce count, and site photo proof.</p>
+              </div>
+              <button type="button" onClick={() => setShowDprModal(false)} className="p-1.5 rounded-lg hover:bg-slate-100">
+                <X className="w-4 h-4" />
+              </button>
             </div>
-            <select required value={projectId} onChange={(e) => { setProjectId(e.target.value); setSiteId(''); }} className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm bg-white">
-              <option value="">Select Project *</option>
-              {projects?.content.map((p) => (
-                <option key={p.id} value={p.id}>{p.projectCode} - {p.projectName}</option>
-              ))}
-            </select>
-            <select required value={siteId} onChange={(e) => setSiteId(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm bg-white">
-              <option value="">Select Site *</option>
-              {filteredSites.map((s) => (
-                <option key={s.id} value={s.id}>{s.siteCode} - {s.siteName}</option>
-              ))}
-            </select>
-            <div className="grid grid-cols-2 gap-3">
-              <input type="date" required value={reportDate} onChange={(e) => setReportDate(e.target.value)} className="px-3 py-2 border border-slate-300 rounded-md text-sm" />
-              <input type="number" required placeholder="Workforce Count" value={workforceCount} onChange={(e) => setWorkforceCount(e.target.value)} className="px-3 py-2 border border-slate-300 rounded-md text-sm" />
+
+            {dprError && (
+              <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
+                {dprError}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Project *</label>
+                <select
+                  required
+                  value={projectId}
+                  onChange={(e) => { setProjectId(e.target.value); setSiteId(''); }}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
+                >
+                  <option value="">-- Select Project --</option>
+                  {projects?.content.map((p) => (
+                    <option key={p.id} value={p.id}>{p.projectCode} - {p.projectName}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Site Location *</label>
+                {projectId && filteredSites.length === 0 ? (
+                  <div className="px-3 py-2 border border-slate-200 rounded-lg text-xs text-slate-600 bg-slate-50">
+                    Main Site (auto-created on save)
+                  </div>
+                ) : (
+                  <select
+                    required={filteredSites.length > 0}
+                    value={siteId}
+                    onChange={(e) => setSiteId(e.target.value)}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
+                  >
+                    <option value="">-- Select Site --</option>
+                    {filteredSites.map((s) => (
+                      <option key={s.id} value={s.id}>{s.siteCode} - {s.siteName}</option>
+                    ))}
+                  </select>
+                )}
+              </div>
             </div>
-            <input placeholder="Weather (e.g. Clear, Sunny)" value={weather} onChange={(e) => setWeather(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm" />
-            <textarea required rows={3} placeholder="Work completed today *" value={workSummary} onChange={(e) => setWorkSummary(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm" />
-            <button type="submit" disabled={createDprMut.isPending} className="w-full py-2.5 rounded-md bg-slate-900 text-white text-sm font-medium">
-              {createDprMut.isPending ? 'Saving...' : 'Save DPR Draft'}
-            </button>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Report Date *</label>
+                <input
+                  type="date"
+                  required
+                  value={reportDate}
+                  onChange={(e) => setReportDate(e.target.value)}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Total Workers *</label>
+                <input
+                  type="number"
+                  min={0}
+                  required
+                  placeholder="e.g. 12"
+                  value={workforceCount}
+                  onChange={(e) => setWorkforceCount(e.target.value)}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Weather</label>
+                <select
+                  value={weather}
+                  onChange={(e) => setWeather(e.target.value)}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
+                >
+                  <option value="Clear">Clear</option>
+                  <option value="Sunny">Sunny</option>
+                  <option value="Cloudy">Cloudy</option>
+                  <option value="Light Rain">Light Rain</option>
+                  <option value="Heavy Rain">Heavy Rain</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Work Completed Today *</label>
+              <textarea
+                required
+                rows={3}
+                placeholder="e.g. Ground floor column shuttering & 12 concrete footings poured"
+                value={workSummary}
+                onChange={(e) => setWorkSummary(e.target.value)}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Tomorrow&apos;s Plan (Optional)</label>
+                <input
+                  placeholder="e.g. Plinth beam bar bending"
+                  value={nextDayPlan}
+                  onChange={(e) => setNextDayPlan(e.target.value)}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Delays / Issues (Optional)</label>
+                <input
+                  placeholder="e.g. Cement delivery delayed by 2 hrs"
+                  value={delaysAndReasons}
+                  onChange={(e) => setDelaysAndReasons(e.target.value)}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                />
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5">
+                  <Camera className="w-4 h-4 text-amber-600" /> Site Photo Proof (Optional)
+                </label>
+                {dprPhotos.length > 0 && (
+                  <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                    {dprPhotos.length} photo{dprPhotos.length > 1 ? 's' : ''} selected
+                  </span>
+                )}
+              </div>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                onChange={(e) => setDprPhotos(Array.from(e.target.files ?? []))}
+                className="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-slate-800"
+              />
+              {dprPhotos.length > 0 && (
+                <input
+                  placeholder="Photo caption (e.g. Column concreting progress)"
+                  value={dprPhotoCaption}
+                  onChange={(e) => setDprPhotoCaption(e.target.value)}
+                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white"
+                />
+              )}
+            </div>
+
+            <div className="flex items-center gap-2.5 pt-2">
+              <button
+                type="submit"
+                disabled={createDprMut.isPending}
+                onClick={() => setDprSavingMode('draft')}
+                className="flex-1 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50"
+              >
+                {createDprMut.isPending && dprSavingMode === 'draft' ? 'Saving...' : 'Save as Draft'}
+              </button>
+              <button
+                type="submit"
+                disabled={createDprMut.isPending}
+                onClick={() => setDprSavingMode('submit')}
+                className="flex-1 py-2.5 rounded-lg bg-[#181614] text-white text-sm font-semibold hover:bg-stone-800"
+              >
+                {createDprMut.isPending && dprSavingMode === 'submit' ? 'Submitting...' : 'Submit Report'}
+              </button>
+            </div>
           </form>
         </div>
       )}

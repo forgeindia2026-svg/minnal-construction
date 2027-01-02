@@ -545,6 +545,7 @@ export const cmsApi = {
     workforceCount: number;
     delaysAndReasons?: string;
     safetyObservations?: string;
+    nextDayPlan?: string;
   }) => {
     const res = await api.post<ApiEnvelope<SiteReport>>('/site-reports', payload);
     return res.data.data;

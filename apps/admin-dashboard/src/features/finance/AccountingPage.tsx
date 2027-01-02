@@ -71,14 +71,14 @@ const MODE_CONFIG: Record<AccountingMode, ModeConfig> = {
   },
   EXPENSE: {
     title: 'Expenses',
-    subtitle: 'Site & operational expenses recorded across projects.',
+    subtitle: 'Site, travel, food & operational expenses.',
     addLabel: 'New expense',
     partyLabel: 'Description *',
-    partyPlaceholder: 'e.g., JCB Excavation & Diesel',
+    partyPlaceholder: 'e.g., Site visit lunch / Diesel / JCB rent',
     refLabel: 'Paid To',
-    refPlaceholder: 'e.g., Velu Earthmovers',
+    refPlaceholder: 'e.g., Hotel / Petrol Bunk / Velu',
     showStatus: false,
-    requireProject: true,
+    requireProject: false,
   },
   OTHER_INCOME: {
     title: 'Other income',
@@ -108,6 +108,7 @@ export function AccountingPage({ mode }: { mode: AccountingMode }) {
   const [amount, setAmount] = useState('');
   const [paymentMode, setPaymentMode] = useState('BANK_TRANSFER');
   const [category, setCategory] = useState('MATERIAL');
+  const [customCategory, setCustomCategory] = useState('');
   const [notes, setNotes] = useState('');
   const [billFile, setBillFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -120,7 +121,7 @@ export function AccountingPage({ mode }: { mode: AccountingMode }) {
   const { data: entries, isLoading: loadingEntries } = useQuery({
     queryKey: ['accounting-entries', mode],
     queryFn: () => cmsApi.listAccountingEntries(mode),
-    enabled: !isReceipt && !isExpense,
+    enabled: !isReceipt,
   });
 
   const { data: receipts, isLoading: loadingReceipts } = useQuery({
@@ -153,14 +154,31 @@ export function AccountingPage({ mode }: { mode: AccountingMode }) {
         });
       }
       if (isExpense) {
-        if (!projectId) throw new Error('Please select a project');
-        return cmsApi.recordSiteExpense(projectId, {
-          expenseDate: entryDate,
-          category,
-          description: partyName,
-          payeeName: referenceNo || undefined,
+        const resolvedCat =
+          category === 'OTHER' && customCategory.trim()
+            ? customCategory.trim().toUpperCase()
+            : category;
+        if (projectId) {
+          return cmsApi.recordSiteExpense(projectId, {
+            expenseDate: entryDate,
+            category: resolvedCat,
+            description: partyName,
+            payeeName: referenceNo || undefined,
+            amount: amt,
+            paymentMethod: paymentMode,
+            attachmentUrl,
+          });
+        }
+        const visitNote = manualProject.trim() ? `Site/Visit: ${manualProject.trim()}` : 'General / Site Visit';
+        return cmsApi.createAccountingEntry({
+          entryType: 'EXPENSE',
+          partyName,
+          referenceNo: referenceNo || resolvedCat,
+          entryDate,
           amount: amt,
-          paymentMethod: paymentMode,
+          paymentMode,
+          status: 'PAID',
+          notes: `${visitNote} | Category: ${resolvedCat}`,
           attachmentUrl,
         });
       }
@@ -191,6 +209,7 @@ export function AccountingPage({ mode }: { mode: AccountingMode }) {
       setReferenceNo('');
       setAmount('');
       setNotes('');
+      setCustomCategory('');
       setBillFile(null);
     },
   });
@@ -225,21 +244,35 @@ export function AccountingPage({ mode }: { mode: AccountingMode }) {
         .filter((x) => !q || `${x.party} ${x.project} ${x.ref}`.toLowerCase().includes(q));
     }
     if (isExpense) {
-      return (expenses ?? [])
-        .map((ex) => ({
-          id: ex.id,
-          date: ex.expenseDate,
-          ref: ex.paidTo || ex.category,
-          party: ex.description,
-          project: ex.projectName,
-          projectCode: ex.projectCode,
-          mode: ex.paymentMode,
-          amount: Number(ex.amount || 0),
-          status: ex.category,
-          attachmentUrl: ex.attachmentUrl,
-          deletable: false,
-        }))
-        .filter((x) => !q || `${x.party} ${x.project} ${x.ref}`.toLowerCase().includes(q));
+      const siteRows = (expenses ?? []).map((ex) => ({
+        id: ex.id,
+        date: ex.expenseDate,
+        ref: ex.paidTo || ex.category,
+        party: ex.description,
+        project: ex.projectName,
+        projectCode: ex.projectCode,
+        mode: ex.paymentMode,
+        amount: Number(ex.amount || 0),
+        status: ex.category,
+        attachmentUrl: ex.attachmentUrl,
+        deletable: false,
+      }));
+      const generalRows = (entries ?? []).map((e) => ({
+        id: e.id,
+        date: e.entryDate,
+        ref: e.referenceNo || '—',
+        party: e.partyName,
+        project: e.projectName || 'General / Site Visit',
+        projectCode: e.projectCode,
+        mode: e.paymentMode || '—',
+        amount: Number(e.amount || 0),
+        status: e.notes?.includes('Category:') ? e.notes.split('Category:')[1].trim() : 'GENERAL',
+        attachmentUrl: e.attachmentUrl,
+        deletable: true,
+      }));
+      return [...generalRows, ...siteRows]
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .filter((x) => !q || `${x.party} ${x.project} ${x.ref} ${x.status}`.toLowerCase().includes(q));
     }
     return (entries ?? [])
       .map((e) => ({
@@ -508,20 +541,37 @@ export function AccountingPage({ mode }: { mode: AccountingMode }) {
               </div>
 
               {isExpense && (
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-stone-600 mb-1">Expense Category</label>
-                  <select
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white"
-                  >
-                    <option value="MATERIAL">Material</option>
-                    <option value="LABOUR">Labour</option>
-                    <option value="EQUIPMENT">Equipment / Rent</option>
-                    <option value="TRANSPORT">Transport</option>
-                    <option value="OTHER">Other</option>
-                  </select>
-                </div>
+                <>
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-stone-600 mb-1">Expense Category</label>
+                    <select
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white"
+                    >
+                      <option value="MATERIAL">Material</option>
+                      <option value="LABOUR">Labour</option>
+                      <option value="FOOD_TEA">Food &amp; Tea / Refreshments</option>
+                      <option value="TRAVEL_FUEL">Petrol / Travel / Site Visit</option>
+                      <option value="EQUIPMENT">Equipment / Rent</option>
+                      <option value="TRANSPORT">Transport / Freight</option>
+                      <option value="OFFICE">Office / Printing / Misc</option>
+                      <option value="OTHER">Other (Specify)</option>
+                    </select>
+                  </div>
+                  {category === 'OTHER' && (
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-semibold text-stone-600 mb-1">Specify Other Expense *</label>
+                      <input
+                        required
+                        value={customCategory}
+                        onChange={(e) => setCustomCategory(e.target.value)}
+                        placeholder="e.g., Site visit lunch, Toll gate, Xerox..."
+                        className="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm"
+                      />
+                    </div>
+                  )}
+                </>
               )}
 
               {!isReceipt && !isExpense && (

@@ -2,14 +2,19 @@ import {
   Building2,
   Calendar,
   CheckCircle2,
-  Clock,
+  Compass,
+  Hammer,
+  Home,
   IndianRupee,
+  KeyRound,
   Layers,
   MapPin,
+  Paintbrush,
   Phone,
   Search,
   ShieldCheck,
   X,
+  Zap,
 } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -193,31 +198,67 @@ export function CustomerPortalPage() {
                   <Layers className="w-4 h-4 text-amber-400" />
                   <h2 className="font-semibold text-sm">Construction Stages</h2>
                 </div>
-                <div className="p-5 space-y-4">
+                <div className="p-5">
                   {!portal.stages.length ? (
                     <p className="text-sm text-stone-500 text-center py-4">Stages will appear here once scheduled.</p>
                   ) : (
-                    portal.stages.map((st) => (
-                      <div key={st.id} className="space-y-1.5">
-                        <div className="flex items-center justify-between text-sm">
-                          <span className="font-semibold text-stone-900 flex items-center gap-2">
-                            {st.progressPercent === 100 ? (
-                              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                            ) : (
-                              <Clock className="w-4 h-4 text-amber-500 shrink-0" />
+                    <div className="relative space-y-3">
+                      {portal.stages.map((st, idx) => {
+                        const isDone = st.progressPercent === 100;
+                        const isActive = st.progressPercent > 0 && st.progressPercent < 100;
+                        const stageIcons = [Compass, Layers, Building2, Home, Hammer, Zap, Paintbrush, KeyRound];
+                        const StageIcon = stageIcons[(st.stageOrder - 1) % stageIcons.length] ?? Layers;
+                        return (
+                          <div key={st.id} className="relative flex items-start gap-3.5 p-3 rounded-xl border border-stone-100 bg-stone-50/50 hover:bg-amber-50/30 transition-colors">
+                            {idx < portal.stages.length - 1 && (
+                              <div className={`absolute left-[29px] top-12 bottom-[-14px] w-0.5 ${isDone ? 'bg-emerald-300' : 'bg-stone-200'}`} />
                             )}
-                            {st.stageOrder}. {st.name}
-                          </span>
-                          <span className="text-xs font-bold text-[#B86628]">{st.progressPercent}%</span>
-                        </div>
-                        <div className="w-full h-2 rounded-full bg-stone-100 overflow-hidden">
-                          <div
-                            className={`h-full rounded-full ${st.progressPercent === 100 ? 'bg-emerald-500' : 'bg-amber-500'}`}
-                            style={{ width: `${st.progressPercent}%` }}
-                          />
-                        </div>
-                      </div>
-                    ))
+                            <div
+                              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
+                                isDone
+                                  ? 'bg-emerald-50 border-emerald-200 text-emerald-600'
+                                  : isActive
+                                  ? 'bg-amber-50 border-amber-200 text-[#B86628]'
+                                  : 'bg-white border-stone-200 text-stone-500'
+                              }`}
+                            >
+                              {isDone ? <CheckCircle2 className="w-5 h-5" /> : <StageIcon className="w-5 h-5" />}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="font-semibold text-sm text-stone-900 truncate">
+                                  {st.stageOrder}. {st.name}
+                                </span>
+                                <span
+                                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                                    isDone
+                                      ? 'bg-emerald-100 text-emerald-700'
+                                      : isActive
+                                      ? 'bg-amber-100 text-[#B86628]'
+                                      : 'bg-stone-200/70 text-stone-600'
+                                  }`}
+                                >
+                                  {isDone ? 'Completed' : isActive ? `${st.progressPercent}% In Progress` : 'Upcoming'}
+                                </span>
+                              </div>
+                              <div className="mt-2 flex items-center gap-2">
+                                <div className="flex-1 h-1.5 rounded-full bg-stone-200/70 overflow-hidden">
+                                  <div
+                                    className={`h-full rounded-full transition-all ${
+                                      isDone ? 'bg-emerald-500' : isActive ? 'bg-amber-500' : 'bg-stone-300'
+                                    }`}
+                                    style={{ width: `${st.progressPercent}%` }}
+                                  />
+                                </div>
+                                <span className="text-[11px] font-bold text-stone-600 tabular-nums w-8 text-right">
+                                  {st.progressPercent}%
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
                   )}
                 </div>
               </div>

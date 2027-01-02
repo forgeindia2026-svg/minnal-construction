@@ -1,7 +1,12 @@
 package com.construction.cms.projects.service;
 
+import com.construction.cms.auth.entity.User;
+import com.construction.cms.auth.repository.UserRepository;
 import com.construction.cms.common.exception.ApiException;
+import com.construction.cms.common.security.UserPrincipal;
 import com.construction.cms.crm.repository.CustomerRepository;
+import com.construction.cms.employees.entity.Employee;
+import com.construction.cms.employees.repository.EmployeeRepository;
 import com.construction.cms.projects.dto.ProjectDtos.*;
 import com.construction.cms.projects.entity.Project;
 import com.construction.cms.projects.entity.ProjectMember;
@@ -10,6 +15,7 @@ import com.construction.cms.projects.repository.ProjectMemberRepository;
 import com.construction.cms.projects.repository.ProjectRepository;
 import com.construction.cms.projects.repository.ProjectStageRepository;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -17,7 +23,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -27,21 +35,71 @@ public class ProjectService {
     private final ProjectMemberRepository memberRepo;
     private final ProjectStageRepository stageRepo;
     private final CustomerRepository customerRepo;
+    private final EmployeeRepository employeeRepo;
+    private final UserRepository userRepo;
 
     public ProjectService(
             ProjectRepository projectRepo,
             ProjectMemberRepository memberRepo,
             ProjectStageRepository stageRepo,
-            CustomerRepository customerRepo
+            CustomerRepository customerRepo,
+            EmployeeRepository employeeRepo,
+            UserRepository userRepo
     ) {
         this.projectRepo = projectRepo;
         this.memberRepo = memberRepo;
         this.stageRepo = stageRepo;
         this.customerRepo = customerRepo;
+        this.employeeRepo = employeeRepo;
+        this.userRepo = userRepo;
     }
 
     public Page<ProjectResponse> list(UUID companyId, Pageable pageable) {
         return projectRepo.findByCompanyId(companyId, pageable).map(this::toResponse);
+    }
+
+    public Page<ProjectResponse> listForUser(UserPrincipal principal, Pageable pageable) {
+        UUID companyId = principal.getCompanyId();
+        Set<String> roles = principal.getRoleCodes();
+        boolean seeAll = roles.contains("SUPER_ADMIN")
+                || roles.contains("ADMIN")
+                || roles.contains("ACCOUNTANT")
+                || roles.contains("PURCHASE_MANAGER")
+                || roles.contains("SALES_EXECUTIVE");
+        if (seeAll) {
+            return list(companyId, pageable);
+        }
+
+        UUID userId = principal.getUserId();
+        Set<UUID> assignedProjectIds = new HashSet<>();
+        for (ProjectMember m : memberRepo.findByCompanyIdAndUserId(companyId, userId)) {
+            assignedProjectIds.add(m.getProjectId());
+        }
+
+        String userPhone = userRepo.findById(userId).map(User::getPhone).orElse(null);
+        String userEmail = principal.getEmail();
+        for (Employee emp : employeeRepo.findByCompanyIdOrderByCreatedAtDesc(companyId)) {
+            if (emp.getAssignedProjectId() == null) continue;
+            boolean phoneMatch = userPhone != null && !userPhone.isBlank() && userPhone.equals(emp.getPhone());
+            boolean emailMatch = userEmail != null && emp.getEmail() != null && userEmail.equalsIgnoreCase(emp.getEmail());
+            if (phoneMatch || emailMatch) {
+                assignedProjectIds.add(emp.getAssignedProjectId());
+            }
+        }
+
+        List<ProjectResponse> filtered = projectRepo.findByCompanyId(companyId, Pageable.unpaged())
+                .getContent()
+                .stream()
+                .filter(p -> userId.equals(p.getProjectManagerId()) || assignedProjectIds.contains(p.getId()))
+                .map(this::toResponse)
+                .toList();
+
+        if (pageable.isUnpaged()) {
+            return new PageImpl<>(filtered, pageable, filtered.size());
+        }
+        int start = (int) Math.min(pageable.getOffset(), filtered.size());
+        int end = Math.min(start + pageable.getPageSize(), filtered.size());
+        return new PageImpl<>(filtered.subList(start, end), pageable, filtered.size());
     }
 
     public ProjectResponse get(UUID companyId, UUID id) {

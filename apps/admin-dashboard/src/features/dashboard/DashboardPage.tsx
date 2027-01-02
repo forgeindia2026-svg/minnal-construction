@@ -10,17 +10,22 @@ import {
   IndianRupee,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
 import { cmsApi } from '../../services/api';
 
 export function DashboardPage() {
+  const { user } = useAuth();
+  const isAdminOrAccounts =
+    user?.roles.some((r) => ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT'].includes(r)) ?? false;
+
   const qc = useQueryClient();
-  const { data: enquiries } = useQuery({ queryKey: ['enquiries'], queryFn: cmsApi.listEnquiries });
+  const { data: enquiries } = useQuery({ queryKey: ['enquiries'], queryFn: cmsApi.listEnquiries, enabled: isAdminOrAccounts });
   const { data: projects } = useQuery({ queryKey: ['projects'], queryFn: cmsApi.listProjects });
-  const { data: customers } = useQuery({ queryKey: ['customers'], queryFn: cmsApi.listCustomers });
-  const { data: quotations } = useQuery({ queryKey: ['quotations'], queryFn: cmsApi.listQuotations });
+  const { data: customers } = useQuery({ queryKey: ['customers'], queryFn: cmsApi.listCustomers, enabled: isAdminOrAccounts });
+  const { data: quotations } = useQuery({ queryKey: ['quotations'], queryFn: cmsApi.listQuotations, enabled: isAdminOrAccounts });
   const { data: reports } = useQuery({ queryKey: ['site-reports'], queryFn: cmsApi.listSiteReports });
   const { data: issues } = useQuery({ queryKey: ['site-issues'], queryFn: cmsApi.listSiteIssues });
-  const { data: finance } = useQuery({ queryKey: ['company-finance-summary'], queryFn: cmsApi.getCompanyFinanceSummary });
+  const { data: finance } = useQuery({ queryKey: ['company-finance-summary'], queryFn: cmsApi.getCompanyFinanceSummary, enabled: isAdminOrAccounts });
 
   const reviewMut = useMutation({
     mutationFn: ({ id, action }: { id: string; action: 'approve' | 'return' }) =>
@@ -37,44 +42,72 @@ export function DashboardPage() {
   const totalExpenses = finance?.totalExpenses ?? 0;
   const collectionPct = totalContract > 0 ? Math.min(100, Math.round((totalCollected / totalContract) * 100)) : 0;
 
-  const cards = [
-    {
-      label: 'Customer Enquiries',
-      value: enquiries?.totalElements ?? 0,
-      icon: Inbox,
-      cardBg: 'bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-md shadow-orange-900/15',
-      iconBg: 'bg-white/20 text-white',
-    },
-    {
-      label: 'Quotations',
-      value: quotations?.totalElements ?? 0,
-      icon: FileSpreadsheet,
-      cardBg: 'bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-md shadow-blue-900/15',
-      iconBg: 'bg-white/20 text-white',
-    },
-    {
-      label: 'Running Sites',
-      value: projects?.totalElements ?? 0,
-      icon: FolderKanban,
-      cardBg: 'bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-md shadow-emerald-900/15',
-      iconBg: 'bg-white/20 text-white',
-    },
-    {
-      label: 'Reports to Check',
-      value: pendingReports.length,
-      icon: ClipboardList,
-      cardBg: 'bg-gradient-to-br from-purple-600 to-violet-800 text-white shadow-md shadow-purple-900/15',
-      iconBg: 'bg-white/20 text-white',
-    },
-  ];
+  const cards = isAdminOrAccounts
+    ? [
+        {
+          label: 'Customer Enquiries',
+          value: enquiries?.totalElements ?? 0,
+          icon: Inbox,
+          cardBg: 'bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-md shadow-orange-900/15',
+          iconBg: 'bg-white/20 text-white',
+        },
+        {
+          label: 'Quotations',
+          value: quotations?.totalElements ?? 0,
+          icon: FileSpreadsheet,
+          cardBg: 'bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-md shadow-blue-900/15',
+          iconBg: 'bg-white/20 text-white',
+        },
+        {
+          label: 'Running Sites',
+          value: projects?.totalElements ?? 0,
+          icon: FolderKanban,
+          cardBg: 'bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-md shadow-emerald-900/15',
+          iconBg: 'bg-white/20 text-white',
+        },
+        {
+          label: 'Reports to Check',
+          value: pendingReports.length,
+          icon: ClipboardList,
+          cardBg: 'bg-gradient-to-br from-purple-600 to-violet-800 text-white shadow-md shadow-purple-900/15',
+          iconBg: 'bg-white/20 text-white',
+        },
+      ]
+    : [
+        {
+          label: 'My Assigned Sites',
+          value: projects?.totalElements ?? 0,
+          icon: FolderKanban,
+          cardBg: 'bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-md shadow-emerald-900/15',
+          iconBg: 'bg-white/20 text-white',
+        },
+        {
+          label: 'Reports to Check',
+          value: pendingReports.length,
+          icon: ClipboardList,
+          cardBg: 'bg-gradient-to-br from-purple-600 to-violet-800 text-white shadow-md shadow-purple-900/15',
+          iconBg: 'bg-white/20 text-white',
+        },
+        {
+          label: 'Open Site Issues',
+          value: openIssues.length,
+          icon: AlertTriangle,
+          cardBg: 'bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-md shadow-orange-900/15',
+          iconBg: 'bg-white/20 text-white',
+        },
+      ];
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-stone-900">Business Overview</h1>
+          <h1 className="text-2xl font-bold text-stone-900">
+            {isAdminOrAccounts ? 'Business Overview' : 'Site Operations Overview'}
+          </h1>
           <p className="text-sm text-stone-600">
-            Track your sites, customer payments, and daily expenses in one place.
+            {isAdminOrAccounts
+              ? 'Track your sites, customer payments, and daily expenses in one place.'
+              : 'Track your assigned sites, daily site reports (DPR), and open issues.'}
             {openIssues.length > 0 && (
               <span className="ml-3 inline-flex items-center gap-1 text-red-600 font-semibold">
                 <AlertTriangle className="w-3.5 h-3.5" /> {openIssues.length} Site Issues Open
@@ -84,16 +117,19 @@ export function DashboardPage() {
         </div>
 
         <div className="flex gap-2">
-          <Link to="/quotations" className="px-4 py-2 rounded-lg bg-[#181614] text-white text-xs font-semibold hover:bg-stone-800">
-            + New Quotation
-          </Link>
+          {isAdminOrAccounts && (
+            <Link to="/quotations" className="px-4 py-2 rounded-lg bg-[#181614] text-white text-xs font-semibold hover:bg-stone-800">
+              + New Quotation
+            </Link>
+          )}
           <Link to="/site-reports" className="px-4 py-2 rounded-lg bg-[#B86628] text-white text-xs font-semibold hover:bg-[#9f5620]">
             + Daily Site Report
           </Link>
         </div>
       </div>
 
-      {/* Money Summary Banner */}
+      {/* Money Summary Banner — Admin & Accountant only */}
+      {isAdminOrAccounts && (
       <div className="rounded-2xl bg-[#181614] text-white p-5 sm:p-6 border border-stone-800 shadow-sm space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
@@ -139,9 +175,10 @@ export function DashboardPage() {
           </div>
         </div>
       </div>
+      )}
 
       {/* 2x2 Mobile / 4-col Desktop Full-Color KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className={`grid grid-cols-2 ${isAdminOrAccounts ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} gap-3 sm:gap-4`}>
         {cards.map((c) => (
           <div key={c.label} className={`${c.cardBg} p-4 sm:p-5 rounded-2xl flex items-center justify-between gap-2 transition-transform hover:-translate-y-0.5`}>
             <div className="min-w-0">
@@ -197,40 +234,71 @@ export function DashboardPage() {
           </div>
         </div>
 
-        {/* New Customer Enquiries */}
-        <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
-          <div className="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-amber-600 to-orange-700 text-white flex items-center justify-between gap-2">
-            <h2 className="font-semibold text-sm truncate">New Customer Enquiries</h2>
-            <Link to="/enquiries" className="text-xs font-semibold text-white/95 hover:underline flex items-center gap-1 shrink-0 whitespace-nowrap">
-              Open <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-          <div className="divide-y divide-stone-100">
-            {!enquiries?.content.length ? (
-              <div className="p-7 text-center text-sm text-stone-500">No customer enquiries yet.</div>
-            ) : (
-              enquiries.content.slice(0, 5).map((e) => (
-                <div key={e.id} className="p-4 flex items-center justify-between gap-3 hover:bg-stone-50">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="w-9 h-9 rounded-full bg-amber-100 text-amber-800 font-bold text-xs flex items-center justify-center shrink-0">
-                      {e.fullName.charAt(0).toUpperCase()}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-stone-900 truncate">{e.fullName}</p>
-                      <p className="text-xs text-stone-500 truncate">{e.phone} • {e.location || 'India'}</p>
+        {isAdminOrAccounts ? (
+          /* New Customer Enquiries */
+          <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+            <div className="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-amber-600 to-orange-700 text-white flex items-center justify-between gap-2">
+              <h2 className="font-semibold text-sm truncate">New Customer Enquiries</h2>
+              <Link to="/enquiries" className="text-xs font-semibold text-white/95 hover:underline flex items-center gap-1 shrink-0 whitespace-nowrap">
+                Open <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+            <div className="divide-y divide-stone-100">
+              {!enquiries?.content.length ? (
+                <div className="p-7 text-center text-sm text-stone-500">No customer enquiries yet.</div>
+              ) : (
+                enquiries.content.slice(0, 5).map((e) => (
+                  <div key={e.id} className="p-4 flex items-center justify-between gap-3 hover:bg-stone-50">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="w-9 h-9 rounded-full bg-amber-100 text-amber-800 font-bold text-xs flex items-center justify-center shrink-0">
+                        {e.fullName.charAt(0).toUpperCase()}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-stone-900 truncate">{e.fullName}</p>
+                        <p className="text-xs text-stone-500 truncate">{e.phone} • {e.location || 'India'}</p>
+                      </div>
                     </div>
+                    <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-[#B86628] border border-amber-200 shrink-0">
+                      {e.status}
+                    </span>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-[#B86628] border border-amber-200 shrink-0">
-                    {e.status}
-                  </span>
-                </div>
-              ))
-            )}
+                ))
+              )}
+            </div>
           </div>
-        </div>
+        ) : (
+          /* My Assigned Sites (for Project Manager / Site Engineer) */
+          <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+            <div className="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-emerald-600 to-teal-700 text-white flex items-center justify-between gap-2">
+              <h2 className="font-semibold text-sm truncate">My Assigned Sites</h2>
+              <Link to="/projects" className="text-xs font-semibold text-white/95 hover:underline flex items-center gap-1 shrink-0 whitespace-nowrap">
+                Open <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+            <div className="divide-y divide-stone-100">
+              {!projects?.content.length ? (
+                <div className="p-7 text-center text-sm text-stone-500">No sites assigned to you yet.</div>
+              ) : (
+                projects.content.slice(0, 6).map((p) => (
+                  <div key={p.id} className="p-4 flex items-center justify-between gap-3 hover:bg-stone-50">
+                    <div className="min-w-0">
+                      <p className="text-xs font-mono text-stone-500">{p.projectCode}</p>
+                      <p className="text-sm font-semibold text-stone-900 truncate mt-0.5">{p.projectName}</p>
+                      <p className="text-xs text-stone-500 truncate">{p.city || 'Site location'}</p>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                      {p.status}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Open projects — Financial Table */}
+      {/* Open projects — Financial Table (Admin & Accountant only) */}
+      {isAdminOrAccounts && (
       <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
         <div className="px-4 sm:px-5 py-4 border-b border-stone-100 flex items-center justify-between gap-2">
           <h2 className="font-bold text-base text-stone-900">Open projects</h2>
@@ -324,6 +392,7 @@ export function DashboardPage() {
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }

@@ -32,7 +32,7 @@ public class ProjectController {
             @AuthenticationPrincipal UserPrincipal principal,
             Pageable pageable
     ) {
-        return ApiResponse.ok(projectService.list(principal.getCompanyId(), pageable));
+        return ApiResponse.ok(projectService.listForUser(principal, pageable));
     }
 
     @PostMapping

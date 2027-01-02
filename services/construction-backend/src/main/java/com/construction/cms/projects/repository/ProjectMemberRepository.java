@@ -8,4 +8,5 @@ import java.util.UUID;
 
 public interface ProjectMemberRepository extends JpaRepository<ProjectMember, UUID> {
     List<ProjectMember> findByCompanyIdAndProjectId(UUID companyId, UUID projectId);
+    List<ProjectMember> findByCompanyIdAndUserId(UUID companyId, UUID userId);
 }

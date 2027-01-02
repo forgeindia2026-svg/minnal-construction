@@ -44,6 +44,7 @@ interface NavItem {
   label: string;
   icon: typeof LayoutDashboard;
   permission?: string;
+  roles?: string[];
 }
 
 interface NavGroup {
@@ -61,90 +62,90 @@ const NAV_GROUPS: NavGroup[] = [
     groupIcon: Building2,
     items: [
       { to: '/projects', label: 'Projects', icon: FolderKanban, permission: 'project.view' },
-      { to: '/quotations', label: 'Quotations', icon: FileSpreadsheet },
-      { to: '/enquiries', label: 'Enquiries', icon: Inbox },
-      { to: '/site-reports', label: 'Site Reports (DPR)', icon: ClipboardList },
+      { to: '/quotations', label: 'Quotations', icon: FileSpreadsheet, roles: ['ADMIN', 'SALES_EXECUTIVE'] },
+      { to: '/enquiries', label: 'Enquiries', icon: Inbox, roles: ['ADMIN', 'SALES_EXECUTIVE'] },
+      { to: '/site-reports', label: 'Site Reports (DPR)', icon: ClipboardList, roles: ['ADMIN', 'PROJECT_MANAGER', 'SITE_ENGINEER', 'SUPERVISOR'] },
     ],
   },
   {
     group: 'PURCHASE & SALES',
     groupIcon: ShoppingCart,
     items: [
-      { to: '/purchase-bills', label: 'Purchase bills', icon: Receipt, permission: 'report.finance.view' },
-      { to: '/client-bills', label: 'Client bills', icon: FileText, permission: 'report.finance.view' },
+      { to: '/purchase-bills', label: 'Purchase bills', icon: Receipt, permission: 'report.finance.view', roles: ['ADMIN', 'PROJECT_MANAGER', 'PURCHASE_MANAGER', 'ACCOUNTANT'] },
+      { to: '/client-bills', label: 'Client bills', icon: FileText, permission: 'report.finance.view', roles: ['ADMIN', 'ACCOUNTANT'] },
     ],
   },
   {
     group: 'MONEY',
     groupIcon: Wallet,
     items: [
-      { to: '/customer-receipts', label: 'Customer receipts', icon: ArrowDownLeft, permission: 'report.finance.view' },
-      { to: '/supplier-payments', label: 'Supplier payments', icon: ArrowUpRight, permission: 'report.finance.view' },
-      { to: '/expenses', label: 'Expenses', icon: IndianRupee, permission: 'report.finance.view' },
-      { to: '/other-income', label: 'Other income', icon: Coins, permission: 'report.finance.view' },
-      { to: '/finance', label: 'Finance overview', icon: IndianRupee, permission: 'report.finance.view' },
+      { to: '/customer-receipts', label: 'Customer receipts', icon: ArrowDownLeft, permission: 'report.finance.view', roles: ['ADMIN', 'ACCOUNTANT'] },
+      { to: '/supplier-payments', label: 'Supplier payments', icon: ArrowUpRight, permission: 'report.finance.view', roles: ['ADMIN', 'ACCOUNTANT'] },
+      { to: '/expenses', label: 'Expenses', icon: IndianRupee, roles: ['ADMIN', 'PROJECT_MANAGER', 'SITE_ENGINEER', 'ACCOUNTANT'] },
+      { to: '/other-income', label: 'Other income', icon: Coins, permission: 'report.finance.view', roles: ['ADMIN', 'ACCOUNTANT'] },
+      { to: '/finance', label: 'Finance overview', icon: IndianRupee, permission: 'report.finance.view', roles: ['ADMIN', 'ACCOUNTANT'] },
     ],
   },
   {
     group: 'LABOUR',
     groupIcon: HardHat,
     items: [
-      { to: '/attendance', label: 'Daily attendance', icon: MapPin },
-      { to: '/wage-sheets', label: 'Wage sheets', icon: FileSpreadsheet },
-      { to: '/subcontract-labour', label: 'Subcontract labour', icon: Wrench },
-      { to: '/workers', label: 'Workers', icon: Users },
-      { to: '/employees', label: 'Employees', icon: HardHat, permission: 'employee.view' },
+      { to: '/attendance', label: 'Daily attendance', icon: MapPin, roles: ['ADMIN', 'PROJECT_MANAGER', 'SITE_ENGINEER', 'SUPERVISOR'] },
+      { to: '/wage-sheets', label: 'Wage sheets', icon: FileSpreadsheet, roles: ['ADMIN', 'PROJECT_MANAGER', 'ACCOUNTANT'] },
+      { to: '/subcontract-labour', label: 'Subcontract labour', icon: Wrench, roles: ['ADMIN', 'PROJECT_MANAGER'] },
+      { to: '/workers', label: 'Workers', icon: Users, roles: ['ADMIN', 'PROJECT_MANAGER', 'SITE_ENGINEER', 'SUPERVISOR'] },
+      { to: '/employees', label: 'Employees', icon: HardHat, permission: 'employee.view', roles: ['ADMIN'] },
     ],
   },
   {
     group: 'MASTERS',
     groupIcon: Database,
     items: [
-      { to: '/customers', label: 'Customers', icon: Users },
-      { to: '/suppliers', label: 'Suppliers', icon: Truck },
-      { to: '/items-work-types', label: 'Items & work types', icon: Layers },
-      { to: '/item-categories', label: 'Item categories', icon: Tag },
-      { to: '/inventory', label: 'Materials & Stock', icon: Package, permission: 'inventory.view' },
-      { to: '/bank-accounts', label: 'Bank accounts', icon: Landmark },
-      { to: '/heads', label: 'Expense & income heads', icon: BookOpen },
+      { to: '/customers', label: 'Customers', icon: Users, roles: ['ADMIN', 'SALES_EXECUTIVE', 'ACCOUNTANT'] },
+      { to: '/suppliers', label: 'Suppliers', icon: Truck, roles: ['ADMIN', 'PROJECT_MANAGER', 'PURCHASE_MANAGER', 'STORE_MANAGER'] },
+      { to: '/items-work-types', label: 'Items & work types', icon: Layers, roles: ['ADMIN', 'PURCHASE_MANAGER'] },
+      { to: '/item-categories', label: 'Item categories', icon: Tag, roles: ['ADMIN', 'PURCHASE_MANAGER'] },
+      { to: '/inventory', label: 'Materials & Stock', icon: Package, permission: 'inventory.view', roles: ['ADMIN', 'PROJECT_MANAGER', 'SITE_ENGINEER', 'STORE_MANAGER', 'PURCHASE_MANAGER'] },
+      { to: '/bank-accounts', label: 'Bank accounts', icon: Landmark, roles: ['ADMIN', 'ACCOUNTANT'] },
+      { to: '/heads', label: 'Expense & income heads', icon: BookOpen, roles: ['ADMIN', 'ACCOUNTANT'] },
     ],
   },
   {
     group: 'SETTINGS',
     groupIcon: Settings,
     items: [
-      { to: '/users', label: 'Users', icon: ShieldCheck, permission: 'user.manage' },
-      { to: '/document-numbers', label: 'Document numbers', icon: Hash },
-      { to: '/company-details', label: 'Company details', icon: Building2 },
-      { to: '/website-cms', label: 'Website CMS', icon: Globe, permission: 'website.manage' },
+      { to: '/users', label: 'Users', icon: ShieldCheck, permission: 'user.manage', roles: ['ADMIN'] },
+      { to: '/document-numbers', label: 'Document numbers', icon: Hash, roles: ['ADMIN'] },
+      { to: '/company-details', label: 'Company details', icon: Building2, roles: ['ADMIN'] },
+      { to: '/website-cms', label: 'Website CMS', icon: Globe, permission: 'website.manage', roles: ['ADMIN'] },
     ],
   },
   {
     group: 'REPORTS',
     groupIcon: BarChart3,
     items: [
-      { to: '/reports/construction-mis', label: 'Construction MIS', icon: BarChart3 },
-      { to: '/reports/purchase', label: 'Purchase report', icon: Receipt },
-      { to: '/reports/monthly-purchase', label: 'Monthly purchase report', icon: FileSpreadsheet },
-      { to: '/reports/daily-transactions', label: 'Daily transaction log', icon: ClipboardList },
-      { to: '/reports/project-ledger', label: 'Project ledger', icon: BookOpen },
-      { to: '/reports/client-ledger', label: 'Client ledger', icon: Users },
-      { to: '/reports/supplier-ledger', label: 'Supplier ledger', icon: Truck },
-      { to: '/reports/bank-ledger', label: 'Bank ledger', icon: Landmark },
-      { to: '/reports/outstanding', label: 'Outstanding report', icon: IndianRupee },
-      { to: '/reports/supplier-dues', label: 'Supplier dues', icon: ArrowUpRight },
-      { to: '/reports/client-balances', label: 'Client balances', icon: ArrowDownLeft },
-      { to: '/reports/cash-bank-book', label: 'Cash & bank book', icon: Wallet },
-      { to: '/reports/spend-by-category', label: 'Spend by category', icon: Tag },
-      { to: '/reports/labour-cost', label: 'Labour cost', icon: HardHat },
+      { to: '/reports/construction-mis', label: 'Construction MIS', icon: BarChart3, roles: ['ADMIN', 'ACCOUNTANT'] },
+      { to: '/reports/purchase', label: 'Purchase report', icon: Receipt, roles: ['ADMIN', 'PROJECT_MANAGER', 'ACCOUNTANT'] },
+      { to: '/reports/monthly-purchase', label: 'Monthly purchase report', icon: FileSpreadsheet, roles: ['ADMIN', 'ACCOUNTANT'] },
+      { to: '/reports/daily-transactions', label: 'Daily transaction log', icon: ClipboardList, roles: ['ADMIN', 'ACCOUNTANT'] },
+      { to: '/reports/project-ledger', label: 'Project ledger', icon: BookOpen, roles: ['ADMIN', 'ACCOUNTANT'] },
+      { to: '/reports/client-ledger', label: 'Client ledger', icon: Users, roles: ['ADMIN', 'ACCOUNTANT'] },
+      { to: '/reports/supplier-ledger', label: 'Supplier ledger', icon: Truck, roles: ['ADMIN', 'ACCOUNTANT'] },
+      { to: '/reports/bank-ledger', label: 'Bank ledger', icon: Landmark, roles: ['ADMIN', 'ACCOUNTANT'] },
+      { to: '/reports/outstanding', label: 'Outstanding report', icon: IndianRupee, roles: ['ADMIN', 'ACCOUNTANT'] },
+      { to: '/reports/supplier-dues', label: 'Supplier dues', icon: ArrowUpRight, roles: ['ADMIN', 'ACCOUNTANT'] },
+      { to: '/reports/client-balances', label: 'Client balances', icon: ArrowDownLeft, roles: ['ADMIN', 'ACCOUNTANT'] },
+      { to: '/reports/cash-bank-book', label: 'Cash & bank book', icon: Wallet, roles: ['ADMIN', 'ACCOUNTANT'] },
+      { to: '/reports/spend-by-category', label: 'Spend by category', icon: Tag, roles: ['ADMIN', 'ACCOUNTANT'] },
+      { to: '/reports/labour-cost', label: 'Labour cost', icon: HardHat, roles: ['ADMIN', 'PROJECT_MANAGER', 'ACCOUNTANT'] },
     ],
   },
   {
     group: 'CONTROL',
     groupIcon: Lock,
     items: [
-      { to: '/users', label: 'Roles & rights', icon: ShieldCheck, permission: 'user.manage' },
-      { to: '/activity-log', label: 'Activity log', icon: Activity },
+      { to: '/users', label: 'Roles & rights', icon: ShieldCheck, permission: 'user.manage', roles: ['ADMIN'] },
+      { to: '/activity-log', label: 'Activity log', icon: Activity, roles: ['ADMIN'] },
     ],
   },
 ];
@@ -153,8 +154,15 @@ export function AdminLayout() {
   const { user, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const canView = (item: NavItem) =>
-    !item.permission || user?.permissions.includes(item.permission) || user?.roles.includes('SUPER_ADMIN');
+  const isSuperOrAdmin = user?.roles.includes('SUPER_ADMIN') || user?.roles.includes('ADMIN');
+
+  const canView = (item: NavItem) => {
+    if (isSuperOrAdmin) return true;
+    if (item.roles && !item.roles.some((r) => user?.roles.includes(r))) {
+      return false;
+    }
+    return !item.permission || Boolean(user?.permissions.includes(item.permission));
+  };
 
   const sidebarContent = (
     <>

@@ -18,7 +18,7 @@ export function SiteReportsPage() {
   const [reportDate, setReportDate] = useState(new Date().toISOString().slice(0, 10));
   const [workSummary, setWorkSummary] = useState('');
   const [workforceCount, setWorkforceCount] = useState('12');
-  const [weather, setWeather] = useState('Clear');
+  const [weather, setWeather] = useState('');
   const [nextDayPlan, setNextDayPlan] = useState('');
   const [delaysAndReasons, setDelaysAndReasons] = useState('');
   const [dprPhotos, setDprPhotos] = useState<File[]>([]);
@@ -81,7 +81,7 @@ export function SiteReportsPage() {
         projectId,
         siteId: resolvedSiteId,
         reportDate,
-        weather,
+        weather: weather || undefined,
         workSummary,
         workforceCount: Number(workforceCount) || 0,
         nextDayPlan: nextDayPlan.trim() || undefined,
@@ -443,12 +443,13 @@ export function SiteReportsPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Weather</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Weather (Optional)</label>
                 <select
                   value={weather}
                   onChange={(e) => setWeather(e.target.value)}
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
                 >
+                  <option value="">-- Optional --</option>
                   <option value="Clear">Clear</option>
                   <option value="Sunny">Sunny</option>
                   <option value="Cloudy">Cloudy</option>

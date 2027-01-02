@@ -553,6 +553,9 @@ export const cmsApi = {
     const res = await api.post<ApiEnvelope<SiteReport>>(`/site-reports/${id}/${action}`, comments ? { comments } : {});
     return res.data.data;
   },
+  deleteSiteReport: async (id: string) => {
+    await api.delete(`/site-reports/${id}`);
+  },
 
   listSiteIssues: async () => {
     const res = await api.get<ApiEnvelope<PageResult<SiteIssue>>>('/site-issues?size=50');

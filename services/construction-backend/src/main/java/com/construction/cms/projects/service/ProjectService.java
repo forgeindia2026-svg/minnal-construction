@@ -58,7 +58,11 @@ public class ProjectService {
         return projectRepo.findByCompanyId(companyId, pageable).map(this::toResponse);
     }
 
-    public Page<ProjectResponse> listForUser(UserPrincipal principal, Pageable pageable) {
+    /**
+     * Returns null if the user is allowed to view all company projects,
+     * otherwise returns the set of project IDs assigned to this user.
+     */
+    public Set<UUID> getAssignedProjectIds(UserPrincipal principal) {
         UUID companyId = principal.getCompanyId();
         Set<String> roles = principal.getRoleCodes();
         boolean seeAll = roles.contains("SUPER_ADMIN")
@@ -67,7 +71,7 @@ public class ProjectService {
                 || roles.contains("PURCHASE_MANAGER")
                 || roles.contains("SALES_EXECUTIVE");
         if (seeAll) {
-            return list(companyId, pageable);
+            return null;
         }
 
         UUID userId = principal.getUserId();
@@ -87,10 +91,25 @@ public class ProjectService {
             }
         }
 
+        for (Project p : projectRepo.findByCompanyId(companyId, Pageable.unpaged()).getContent()) {
+            if (userId.equals(p.getProjectManagerId())) {
+                assignedProjectIds.add(p.getId());
+            }
+        }
+        return assignedProjectIds;
+    }
+
+    public Page<ProjectResponse> listForUser(UserPrincipal principal, Pageable pageable) {
+        UUID companyId = principal.getCompanyId();
+        Set<UUID> assignedProjectIds = getAssignedProjectIds(principal);
+        if (assignedProjectIds == null) {
+            return list(companyId, pageable);
+        }
+
         List<ProjectResponse> filtered = projectRepo.findByCompanyId(companyId, Pageable.unpaged())
                 .getContent()
                 .stream()
-                .filter(p -> userId.equals(p.getProjectManagerId()) || assignedProjectIds.contains(p.getId()))
+                .filter(p -> assignedProjectIds.contains(p.getId()))
                 .map(this::toResponse)
                 .toList();
 

@@ -31,7 +31,7 @@ public class SiteOperationsController {
             @AuthenticationPrincipal UserPrincipal principal,
             Pageable pageable
     ) {
-        return ApiResponse.ok(siteService.listSites(principal.getCompanyId(), pageable));
+        return ApiResponse.ok(siteService.listSites(principal, pageable));
     }
 
     @PostMapping("/sites")
@@ -55,7 +55,17 @@ public class SiteOperationsController {
             @AuthenticationPrincipal UserPrincipal principal,
             Pageable pageable
     ) {
-        return ApiResponse.ok(siteService.listReports(principal.getCompanyId(), pageable));
+        return ApiResponse.ok(siteService.listReports(principal, pageable));
+    }
+
+    @DeleteMapping("/site-reports/{id}")
+    @PreAuthorize("hasAuthority('site_report.create')")
+    public ApiResponse<Void> deleteReport(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable UUID id
+    ) {
+        siteService.deleteReport(principal, id);
+        return ApiResponse.ok("Report deleted", null);
     }
 
     @PostMapping("/site-reports")
@@ -113,7 +123,7 @@ public class SiteOperationsController {
             @AuthenticationPrincipal UserPrincipal principal,
             Pageable pageable
     ) {
-        return ApiResponse.ok(siteService.listIssues(principal.getCompanyId(), pageable));
+        return ApiResponse.ok(siteService.listIssues(principal, pageable));
     }
 
     @PostMapping("/site-issues")

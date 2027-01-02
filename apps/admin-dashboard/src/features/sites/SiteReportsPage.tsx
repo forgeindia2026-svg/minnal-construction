@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, Camera, ClipboardList, Plus, Upload, X } from 'lucide-react';
+import { AlertTriangle, Camera, ClipboardList, Plus, Trash2, Upload, X } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
 import { cmsApi, SiteReport } from '../../services/api';
 
@@ -70,6 +70,11 @@ export function SiteReportsPage() {
   const reviewMut = useMutation({
     mutationFn: ({ id, action }: { id: string; action: 'submit' | 'approve' | 'return' }) =>
       cmsApi.reviewSiteReport(id, action),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['site-reports'] }),
+  });
+
+  const deleteDprMut = useMutation({
+    mutationFn: (id: string) => cmsApi.deleteSiteReport(id),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['site-reports'] }),
   });
 
@@ -178,6 +183,14 @@ export function SiteReportsPage() {
                     {r.status === 'DRAFT' && (
                       <button onClick={() => reviewMut.mutate({ id: r.id, action: 'submit' })} className="flex-1 py-2 px-3 rounded-xl bg-amber-400 text-stone-950 font-bold text-xs">Submit</button>
                     )}
+                    {(r.status === 'DRAFT' || r.status === 'RETURNED') && (
+                      <button
+                        onClick={() => { if (confirm('Delete this report?')) deleteDprMut.mutate(r.id); }}
+                        className="py-2 px-3 rounded-xl bg-rose-500 text-white font-bold text-xs inline-flex items-center justify-center gap-1"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                     {r.status === 'SUBMITTED' && (
                       <>
                         <button onClick={() => reviewMut.mutate({ id: r.id, action: 'approve' })} className="flex-1 py-2 px-3 rounded-xl bg-emerald-400 text-stone-950 font-bold text-xs">Approve</button>
@@ -221,6 +234,14 @@ export function SiteReportsPage() {
                       </button>
                       {r.status === 'DRAFT' && (
                         <button onClick={() => reviewMut.mutate({ id: r.id, action: 'submit' })} className="text-xs px-2.5 py-1 rounded bg-slate-900 text-white">Submit</button>
+                      )}
+                      {(r.status === 'DRAFT' || r.status === 'RETURNED') && (
+                        <button
+                          onClick={() => { if (confirm('Delete this report?')) deleteDprMut.mutate(r.id); }}
+                          className="text-xs px-2.5 py-1 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 inline-flex items-center gap-1"
+                        >
+                          <Trash2 className="w-3 h-3" /> Delete
+                        </button>
                       )}
                       {r.status === 'SUBMITTED' && (
                         <>

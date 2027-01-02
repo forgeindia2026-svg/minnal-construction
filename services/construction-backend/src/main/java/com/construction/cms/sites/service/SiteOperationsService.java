@@ -1,7 +1,9 @@
 package com.construction.cms.sites.service;
 
 import com.construction.cms.common.exception.ApiException;
+import com.construction.cms.common.security.UserPrincipal;
 import com.construction.cms.projects.repository.ProjectRepository;
+import com.construction.cms.projects.service.ProjectService;
 import com.construction.cms.sites.dto.SiteDtos.*;
 import com.construction.cms.sites.entity.ProjectSite;
 import com.construction.cms.sites.entity.SiteIssue;
@@ -10,12 +12,15 @@ import com.construction.cms.sites.repository.ProjectSiteRepository;
 import com.construction.cms.sites.repository.SiteIssueRepository;
 import com.construction.cms.sites.repository.SiteReportRepository;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -25,21 +30,43 @@ public class SiteOperationsService {
     private final SiteReportRepository reportRepo;
     private final SiteIssueRepository issueRepo;
     private final ProjectRepository projectRepo;
+    private final ProjectService projectService;
 
     public SiteOperationsService(
             ProjectSiteRepository siteRepo,
             SiteReportRepository reportRepo,
             SiteIssueRepository issueRepo,
-            ProjectRepository projectRepo
+            ProjectRepository projectRepo,
+            ProjectService projectService
     ) {
         this.siteRepo = siteRepo;
         this.reportRepo = reportRepo;
         this.issueRepo = issueRepo;
         this.projectRepo = projectRepo;
+        this.projectService = projectService;
     }
 
-    public Page<ProjectSite> listSites(UUID companyId, Pageable pageable) {
-        return siteRepo.findByCompanyId(companyId, pageable);
+    private <T> Page<T> paginate(List<T> items, Pageable pageable) {
+        if (pageable.isUnpaged()) {
+            return new PageImpl<>(items, pageable, items.size());
+        }
+        int start = (int) Math.min(pageable.getOffset(), items.size());
+        int end = Math.min(start + pageable.getPageSize(), items.size());
+        return new PageImpl<>(items.subList(start, end), pageable, items.size());
+    }
+
+    public Page<ProjectSite> listSites(UserPrincipal principal, Pageable pageable) {
+        UUID companyId = principal.getCompanyId();
+        Set<UUID> assigned = projectService.getAssignedProjectIds(principal);
+        if (assigned == null) {
+            return siteRepo.findByCompanyId(companyId, pageable);
+        }
+        List<ProjectSite> filtered = siteRepo.findByCompanyId(companyId, Pageable.unpaged())
+                .getContent()
+                .stream()
+                .filter(s -> assigned.contains(s.getProjectId()))
+                .toList();
+        return paginate(filtered, pageable);
     }
 
     public ProjectSite getSite(UUID companyId, UUID id) {
@@ -62,8 +89,29 @@ public class SiteOperationsService {
         return siteRepo.save(site);
     }
 
-    public Page<SiteReport> listReports(UUID companyId, Pageable pageable) {
-        return reportRepo.findByCompanyId(companyId, pageable);
+    public Page<SiteReport> listReports(UserPrincipal principal, Pageable pageable) {
+        UUID companyId = principal.getCompanyId();
+        Set<UUID> assigned = projectService.getAssignedProjectIds(principal);
+        if (assigned == null) {
+            return reportRepo.findByCompanyId(companyId, pageable);
+        }
+        List<SiteReport> filtered = reportRepo.findByCompanyId(companyId, Pageable.unpaged())
+                .getContent()
+                .stream()
+                .filter(r -> assigned.contains(r.getProjectId()))
+                .toList();
+        return paginate(filtered, pageable);
+    }
+
+    @Transactional
+    public void deleteReport(UserPrincipal principal, UUID id) {
+        SiteReport r = getReport(principal.getCompanyId(), id);
+        boolean isAdmin = principal.getRoleCodes().contains("SUPER_ADMIN")
+                || principal.getRoleCodes().contains("ADMIN");
+        if (!isAdmin && !"DRAFT".equals(r.getStatus()) && !"RETURNED".equals(r.getStatus())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Only DRAFT or RETURNED reports can be deleted");
+        }
+        reportRepo.delete(r);
     }
 
     public SiteReport getReport(UUID companyId, UUID id) {
@@ -130,8 +178,18 @@ public class SiteOperationsService {
         return reportRepo.save(r);
     }
 
-    public Page<SiteIssue> listIssues(UUID companyId, Pageable pageable) {
-        return issueRepo.findByCompanyId(companyId, pageable);
+    public Page<SiteIssue> listIssues(UserPrincipal principal, Pageable pageable) {
+        UUID companyId = principal.getCompanyId();
+        Set<UUID> assigned = projectService.getAssignedProjectIds(principal);
+        if (assigned == null) {
+            return issueRepo.findByCompanyId(companyId, pageable);
+        }
+        List<SiteIssue> filtered = issueRepo.findByCompanyId(companyId, Pageable.unpaged())
+                .getContent()
+                .stream()
+                .filter(i -> assigned.contains(i.getProjectId()))
+                .toList();
+        return paginate(filtered, pageable);
     }
 
     @Transactional

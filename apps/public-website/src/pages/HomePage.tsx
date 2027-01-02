@@ -16,7 +16,6 @@ import { FaqSection } from '../components/FaqSection';
 import { HeroSlider } from '../components/HeroSlider';
 import { HomeContactSection } from '../components/HomeContactSection';
 import { PackagesSection } from '../components/PackagesSection';
-import { ReelsSection } from '../components/ReelsSection';
 import { WorkStepsSection } from '../components/WorkStepsSection';
 import { publicApi } from '../services/api';
 
@@ -224,9 +223,6 @@ export function HomePage() {
           </div>
         </div>
       </section>
-
-      {/* Project Reels & Videos */}
-      <ReelsSection />
 
       {/* Interactive Cost Estimator */}
       <CostEstimator />

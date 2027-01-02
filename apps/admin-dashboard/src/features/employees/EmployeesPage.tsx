@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Building2, Edit3, HardHat, Phone, Plus, Search, UserCheck, Users, X } from 'lucide-react';
+import { Building2, Edit3, Eye, EyeOff, HardHat, KeyRound, Phone, Plus, Search, UserCheck, Users, X } from 'lucide-react';
 import { FormEvent, useMemo, useState } from 'react';
 import { cmsApi, Employee } from '../../services/api';
 import { useAuth } from '../auth/AuthContext';
@@ -58,6 +58,11 @@ export function EmployeesPage() {
   const [joiningDate, setJoiningDate] = useState('');
   const [address, setAddress] = useState('');
   const [notes, setNotes] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [loginRole, setLoginRole] = useState('PROJECT_MANAGER');
+
+  const { data: roles = [] } = useQuery({ queryKey: ['roles'], queryFn: cmsApi.listRoles });
 
   const resetForm = () => {
     setEditing(null);
@@ -72,6 +77,9 @@ export function EmployeesPage() {
     setJoiningDate('');
     setAddress('');
     setNotes('');
+    setLoginPassword('');
+    setShowPassword(false);
+    setLoginRole('PROJECT_MANAGER');
   };
 
   const openCreate = () => {
@@ -113,10 +121,23 @@ export function EmployeesPage() {
       if (editing) {
         return cmsApi.updateEmployee(editing.id, payload);
       }
-      return cmsApi.createEmployee(payload);
+      const created = await cmsApi.createEmployee(payload);
+      if (loginPassword.trim().length >= 6) {
+        const cleanDigits = phone.replace(/\D/g, '');
+        const loginEmail = email.trim() || `${cleanDigits || 'staff'}@minnal.local`;
+        await cmsApi.createUser({
+          fullName: fullName.trim(),
+          email: loginEmail,
+          phone: phone.trim(),
+          password: loginPassword.trim(),
+          roleCodes: [loginRole],
+        });
+      }
+      return created;
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['employees'] });
+      qc.invalidateQueries({ queryKey: ['users'] });
       setShowModal(false);
       resetForm();
     },
@@ -541,6 +562,65 @@ export function EmployeesPage() {
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
                 />
               </div>
+
+              {!editing && (
+                <div className="sm:col-span-2 p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
+                  <div className="flex items-center gap-2">
+                    <KeyRound className="w-4 h-4 text-[#B86628]" />
+                    <span className="text-xs font-bold text-slate-900 uppercase tracking-wide">
+                      App / Portal Login Access (Phone + Password)
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Login Password (Optional)</label>
+                      <div className="relative">
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          minLength={6}
+                          value={loginPassword}
+                          onChange={(e) => setLoginPassword(e.target.value)}
+                          placeholder="Min 6 chars (for app login)"
+                          className="w-full px-3 py-2 pr-9 bg-white border border-slate-300 rounded-lg text-sm"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((s) => !s)}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                        >
+                          {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Access Role</label>
+                      <select
+                        value={loginRole}
+                        onChange={(e) => setLoginRole(e.target.value)}
+                        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm"
+                      >
+                        {roles.length > 0 ? (
+                          roles.map((r) => (
+                            <option key={r.code} value={r.code}>
+                              {r.name || r.code}
+                            </option>
+                          ))
+                        ) : (
+                          <>
+                            <option value="PROJECT_MANAGER">Site / Project Manager</option>
+                            <option value="SITE_SUPERVISOR">Site Supervisor</option>
+                            <option value="ACCOUNTANT">Accountant</option>
+                            <option value="ADMIN">Admin</option>
+                          </>
+                        )}
+                      </select>
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-slate-500">
+                    Password kudutha, intha employee avanga <strong>Phone Number + Password</strong> potu Staff App &amp; Admin Portal-la login pannalam.
+                  </p>
+                </div>
+              )}
             </div>
 
             <div className="flex justify-end gap-2 pt-2 border-t border-stone-100">

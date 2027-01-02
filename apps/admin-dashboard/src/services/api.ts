@@ -747,7 +747,10 @@ export const cmsApi = {
     const res = await api.get<ApiEnvelope<{ id: string; title: string; location?: string; category: string; caption?: string; mediaType: string; likesCount: number }[]>>('/admin/website/reels');
     return res.data.data;
   },
-  uploadReel: async (payload: { file: File; title: string; location?: string; category?: string; caption?: string }) => {
+  uploadReel: async (
+    payload: { file: File; title: string; location?: string; category?: string; caption?: string },
+    onProgress?: (pct: number) => void
+  ) => {
     const form = new FormData();
     form.append('file', payload.file);
     form.append('title', payload.title);
@@ -755,7 +758,12 @@ export const cmsApi = {
     if (payload.category) form.append('category', payload.category);
     if (payload.caption) form.append('caption', payload.caption);
     const res = await api.post('/admin/website/reels', form, {
-      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 180000,
+      onUploadProgress: (evt) => {
+        if (onProgress && evt.total) {
+          onProgress(Math.round((evt.loaded * 100) / evt.total));
+        }
+      },
     });
     return res.data.data;
   },

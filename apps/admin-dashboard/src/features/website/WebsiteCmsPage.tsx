@@ -17,6 +17,9 @@ export function WebsiteCmsPage() {
   const [reelCategory, setReelCategory] = useState('Residential');
   const [reelCaption, setReelCaption] = useState('');
   const [reelFile, setReelFile] = useState<File | null>(null);
+  const [reelPreviewUrl, setReelPreviewUrl] = useState<string | null>(null);
+  const [reelProgress, setReelProgress] = useState<number>(0);
+  const [reelError, setReelError] = useState<string>('');
   const [faqQ, setFaqQ] = useState('');
   const [faqA, setFaqA] = useState('');
   const [message, setMessage] = useState('');
@@ -40,14 +43,22 @@ export function WebsiteCmsPage() {
   });
 
   const reelMut = useMutation({
-    mutationFn: cmsApi.uploadReel,
+    mutationFn: (payload: { file: File; title: string; location?: string; category?: string; caption?: string }) =>
+      cmsApi.uploadReel(payload, setReelProgress),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['admin-reels'] });
-      setMessage('Project Reel uploaded to Customer App!');
+      setMessage('Reel published to Website & Customer App!');
       setReelTitle('');
       setReelLocation('');
       setReelCaption('');
       setReelFile(null);
+      setReelPreviewUrl(null);
+      setReelProgress(0);
+      setReelError('');
+    },
+    onError: (err: any) => {
+      setReelProgress(0);
+      setReelError(err?.response?.data?.message || err?.message || 'Upload failed. Please check file size (<50MB) or try again.');
     },
   });
 
@@ -121,16 +132,32 @@ export function WebsiteCmsPage() {
         </form>
       </div>
 
-      {/* Project Reels & Videos (Instagram Reels for Customer App) */}
-      <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-5">
-        <div className="flex items-center gap-2">
-          <Film className="w-5 h-5 text-[#B86628]" />
-          <h2 className="font-bold text-slate-900">Upload Project Reels &amp; Videos (Customer App)</h2>
+      {/* Project Reels & Videos — Instagram-style Studio */}
+      <div className="bg-white p-6 rounded-2xl border border-stone-200 shadow-xs space-y-5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="p-2 rounded-xl bg-amber-50 text-[#B86628]">
+              <Film className="w-5 h-5" />
+            </span>
+            <div>
+              <h2 className="font-bold text-slate-900">Upload Reels &amp; Gallery Media</h2>
+              <p className="text-xs text-slate-500">Pick a video or photo — preview it in Instagram 9:16 format and publish.</p>
+            </div>
+          </div>
         </div>
+
+        {reelError && (
+          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
+            {reelError}
+          </div>
+        )}
+
         <form
           onSubmit={(e) => {
             e.preventDefault();
             if (!reelFile) return;
+            setReelError('');
+            setReelProgress(0);
             reelMut.mutate({
               file: reelFile,
               title: reelTitle,
@@ -139,36 +166,136 @@ export function WebsiteCmsPage() {
               caption: reelCaption || undefined,
             });
           }}
-          className="grid grid-cols-1 md:grid-cols-2 gap-4"
+          className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
         >
-          <input required placeholder="Project / Reel Title *" value={reelTitle} onChange={(e) => setReelTitle(e.target.value)} className="px-3 py-2 border border-slate-300 rounded-md text-sm" />
-          <input placeholder="Location (e.g. ECR, Chennai)" value={reelLocation} onChange={(e) => setReelLocation(e.target.value)} className="px-3 py-2 border border-slate-300 rounded-md text-sm" />
-          <select value={reelCategory} onChange={(e) => setReelCategory(e.target.value)} className="px-3 py-2 border border-slate-300 rounded-md text-sm bg-white">
-            <option value="Residential">Residential</option>
-            <option value="Commercial">Commercial</option>
-            <option value="Interior">Interior</option>
-            <option value="Site Progress">Site Progress</option>
-          </select>
-          <input
-            required
-            type="file"
-            accept="video/mp4,video/webm,video/quicktime,image/*"
-            onChange={(e) => setReelFile(e.target.files?.[0] || null)}
-            className="px-3 py-1.5 border border-slate-300 rounded-md text-sm"
-          />
-          <textarea
-            placeholder="Caption / Project Highlights"
-            value={reelCaption}
-            onChange={(e) => setReelCaption(e.target.value)}
-            className="md:col-span-2 px-3 py-2 border border-slate-300 rounded-md text-sm"
-          />
-          <div className="md:col-span-2">
+          {/* Left: Instagram 9:16 Phone Preview Picker */}
+          <div className="lg:col-span-4">
+            <label className="block relative rounded-3xl border-2 border-dashed border-stone-300 hover:border-amber-500 bg-stone-950 text-white aspect-[9/14] max-h-[380px] mx-auto overflow-hidden cursor-pointer transition-colors group">
+              {reelPreviewUrl && reelFile ? (
+                reelFile.type.startsWith('video/') ? (
+                  <video
+                    src={reelPreviewUrl}
+                    controls
+                    muted
+                    autoPlay
+                    loop
+                    playsInline
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <img src={reelPreviewUrl} alt="Reel preview" className="w-full h-full object-cover" />
+                )
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center gap-3">
+                  <span className="w-14 h-14 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center group-hover:scale-105 transition-transform">
+                    <Upload className="w-6 h-6" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-bold text-white">Tap to Select Video or Photo</p>
+                    <p className="text-[11px] text-stone-400 mt-1">MP4, WEBM, MOV, JPG, PNG (Max 50 MB)</p>
+                  </div>
+                </div>
+              )}
+              <input
+                type="file"
+                accept="video/mp4,video/webm,video/quicktime,image/*"
+                onChange={(e) => {
+                  const f = e.target.files?.[0] || null;
+                  setReelFile(f);
+                  setReelError('');
+                  if (f) {
+                    setReelPreviewUrl(URL.createObjectURL(f));
+                    if (!reelTitle) {
+                      setReelTitle(f.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' '));
+                    }
+                  } else {
+                    setReelPreviewUrl(null);
+                  }
+                }}
+                className="hidden"
+              />
+            </label>
+            {reelFile && (
+              <div className="mt-2 flex items-center justify-between text-xs text-stone-600 px-1">
+                <span className="truncate max-w-[180px]">{reelFile.name}</span>
+                <span className="font-semibold">{(reelFile.size / (1024 * 1024)).toFixed(1)} MB</span>
+              </div>
+            )}
+          </div>
+
+          {/* Right: Simple Instagram Post Details */}
+          <div className="lg:col-span-8 space-y-4">
+            <div>
+              <label className="block text-xs font-semibold text-stone-700 mb-1">Reel Title *</label>
+              <input
+                required
+                placeholder="e.g., Luxury Villa Elevation Walkthrough"
+                value={reelTitle}
+                onChange={(e) => setReelTitle(e.target.value)}
+                className="w-full px-3.5 py-2.5 border border-stone-300 rounded-xl text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-stone-700 mb-1.5">Category</label>
+              <div className="flex flex-wrap gap-2">
+                {['Residential', 'Commercial', 'Interior', 'Site Progress'].map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setReelCategory(c)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                      reelCategory === c
+                        ? 'bg-[#181614] text-amber-300'
+                        : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+                    }`}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-stone-700 mb-1">Location (Optional)</label>
+              <input
+                placeholder="e.g., Krishnagiri / Hosur"
+                value={reelLocation}
+                onChange={(e) => setReelLocation(e.target.value)}
+                className="w-full px-3.5 py-2.5 border border-stone-300 rounded-xl text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-stone-700 mb-1">Caption / Highlights (Optional)</label>
+              <textarea
+                rows={3}
+                placeholder="Write a short description for customers..."
+                value={reelCaption}
+                onChange={(e) => setReelCaption(e.target.value)}
+                className="w-full px-3.5 py-2.5 border border-stone-300 rounded-xl text-sm"
+              />
+            </div>
+
+            {reelMut.isPending && (
+              <div className="space-y-1">
+                <div className="flex justify-between text-xs font-semibold text-stone-600">
+                  <span>Uploading to cloud...</span>
+                  <span>{reelProgress}%</span>
+                </div>
+                <div className="w-full h-2 rounded-full bg-stone-200 overflow-hidden">
+                  <div className="h-full bg-amber-500 transition-all" style={{ width: `${reelProgress}%` }} />
+                </div>
+              </div>
+            )}
+
             <button
               type="submit"
               disabled={reelMut.isPending || !reelFile}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#181614] text-amber-300 text-sm font-semibold disabled:opacity-50"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#181614] text-amber-300 text-sm font-bold hover:bg-stone-800 disabled:opacity-40"
             >
-              <Upload className="w-4 h-4" /> {reelMut.isPending ? 'Uploading...' : 'Publish Reel to Customer App'}
+              <Upload className="w-4 h-4" />
+              {reelMut.isPending ? `Publishing (${reelProgress}%)...` : 'Share Reel Now'}
             </button>
           </div>
         </form>

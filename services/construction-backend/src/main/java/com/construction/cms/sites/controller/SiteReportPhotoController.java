@@ -109,7 +109,11 @@ public class SiteReportPhotoController {
         String alertType = isEvening ? "EVENING_PROOF" : "MORNING_PROOF";
         String title = isEvening ? "Evening Site Work Completed" : "Morning Workers Check-in Proof";
         String msg = (caption != null && !caption.isBlank() ? caption + " • " : "") + report.getWorkSummary();
-        notificationService.notifyProjectCustomer(report.getProjectId(), alertType, title, msg);
+        try {
+            notificationService.notifyProjectCustomer(report.getProjectId(), alertType, title, msg);
+        } catch (Exception ignored) {
+            // Notification failure must not block photo upload
+        }
         return ApiResponse.ok("Photo uploaded", saved);
     }
 

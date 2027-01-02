@@ -64,11 +64,17 @@ public class CloudinaryStorageService {
         headers.setContentType(MediaType.MULTIPART_FORM_DATA);
 
         String url = "https://api.cloudinary.com/v1_1/" + cloudName.trim() + "/auto/upload";
-        ResponseEntity<Map> res = restTemplate.postForEntity(url, new HttpEntity<>(body, headers), Map.class);
-        if (!res.getStatusCode().is2xxSuccessful() || res.getBody() == null || res.getBody().get("secure_url") == null) {
-            throw new ApiException(HttpStatus.BAD_GATEWAY, "Cloudinary upload failed");
+        try {
+            ResponseEntity<Map> res = restTemplate.postForEntity(url, new HttpEntity<>(body, headers), Map.class);
+            if (!res.getStatusCode().is2xxSuccessful() || res.getBody() == null || res.getBody().get("secure_url") == null) {
+                throw new ApiException(HttpStatus.BAD_GATEWAY, "Cloudinary upload failed");
+            }
+            return res.getBody().get("secure_url").toString();
+        } catch (ApiException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new ApiException(HttpStatus.BAD_GATEWAY, "Photo upload failed: " + ex.getMessage());
         }
-        return res.getBody().get("secure_url").toString();
     }
 
     private String sha1Hex(String input) {

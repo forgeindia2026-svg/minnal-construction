@@ -87,6 +87,7 @@ export function SiteReportsPage() {
         nextDayPlan: nextDayPlan.trim() || undefined,
         delaysAndReasons: delaysAndReasons.trim() || undefined,
       });
+      qc.invalidateQueries({ queryKey: ['site-reports'] });
       for (const file of dprPhotos) {
         await cmsApi.uploadReportPhoto(created.id, file, dprPhotoCaption.trim() || undefined);
       }
@@ -106,7 +107,7 @@ export function SiteReportsPage() {
       setDprError('');
     },
     onError: (err: any) => {
-      setDprError(err?.response?.data?.message || 'Could not save report. Please check all fields.');
+      setDprError(err?.response?.data?.message || err?.message || 'Could not save report. Please check all fields.');
     },
   });
 

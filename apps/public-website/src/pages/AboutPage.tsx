@@ -4,13 +4,15 @@ import { Link } from 'react-router-dom';
 export function AboutPage() {
   return (
     <div>
-      <section className="bg-stone-900 text-white py-16">
+      <section className="bg-gradient-to-br from-amber-50 via-stone-50 to-white border-b border-stone-200 text-stone-900 py-12 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <span className="text-xs font-semibold uppercase tracking-widest text-amber-400">About Minnal Constructions</span>
-          <h1 className="text-3xl sm:text-4xl font-bold mt-2 max-w-2xl">
-            15+ Years of Engineering Excellence & Transparent Delivery
+          <span className="inline-block px-3 py-1 rounded-full bg-amber-100 text-[#B86628] text-xs font-bold uppercase tracking-widest">
+            About Minnal Constructions
+          </span>
+          <h1 className="text-3xl sm:text-4xl font-bold mt-3 max-w-2xl text-stone-900">
+            15+ Years of Engineering Excellence &amp; Transparent Delivery
           </h1>
-          <p className="text-stone-300 mt-4 max-w-2xl leading-relaxed">
+          <p className="text-stone-600 mt-4 max-w-2xl leading-relaxed">
             Founded in 2011, Minnal Constructions has delivered over 120 residential villas, commercial complexes, and turnkey interiors across Tamil Nadu with zero hidden costs.
           </p>
         </div>

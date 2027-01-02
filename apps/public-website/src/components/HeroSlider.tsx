@@ -54,7 +54,7 @@ export function HeroSlider() {
 
       <div className="absolute inset-0 bg-gradient-to-r from-stone-950 via-stone-950/85 to-stone-950/35" />
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-24 lg:py-32">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-7 pb-12 sm:py-24 lg:py-28">
         <div className="max-w-2xl">
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.12] mb-4 sm:mb-6 sm:min-h-[2.2em]">
             {current.title}

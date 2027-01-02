@@ -1,4 +1,4 @@
-import { ArrowRight, Check, X } from 'lucide-react';
+import { ArrowRight, Check, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -136,6 +136,7 @@ const COMPARISON_ROWS: {
 
 export function PackagesSection() {
   const [detailPkg, setDetailPkg] = useState<PackageItem | null>(null);
+  const [mobileIdx, setMobileIdx] = useState<number>(1); // Default to Premium (center)
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -144,6 +145,76 @@ export function PackagesSection() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
+
+  const renderPackageCard = (pkg: PackageItem) => {
+    const isPremium = Boolean(pkg.popular);
+    const quoteHref = `/quote?budget=${encodeURIComponent(`${pkg.name} (${pkg.rate}/sq.ft)`)}`;
+
+    return (
+      <div
+        key={pkg.id}
+        className={`relative rounded-2xl p-6 sm:p-8 flex flex-col border transition-all duration-300 hover:-translate-y-1 ${
+          isPremium
+            ? 'bg-white border-2 border-[#B86628] shadow-[0_16px_40px_-12px_rgba(184,102,40,0.22)]'
+            : 'bg-white border-stone-200 shadow-sm hover:shadow-md hover:border-stone-300'
+        }`}
+      >
+        <div className="flex items-center justify-between gap-3 mb-4 min-h-6">
+          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-stone-500">
+            {pkg.name}
+          </span>
+          {isPremium && (
+            <span className="px-2.5 py-1 rounded-full bg-[#B86628] text-white text-[10px] font-bold uppercase tracking-wider">
+              MOST POPULAR
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-baseline gap-1.5 mb-3">
+          <span className="text-3xl sm:text-4xl font-bold text-[#222222] font-display tracking-tight">
+            {pkg.rate}
+          </span>
+          <span className="text-sm text-stone-500">/ sq.ft</span>
+        </div>
+
+        <p className="text-sm text-stone-600 leading-relaxed mb-6 pb-6 border-b border-stone-200/80">
+          {pkg.summary}
+        </p>
+
+        <ul className="space-y-3.5 text-sm text-[#222222] flex-1 mb-8">
+          {pkg.highlights.map((item) => (
+            <li key={item} className="flex items-start gap-3">
+              <span
+                className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${
+                  isPremium ? 'bg-[#B86628]/15 text-[#B86628]' : 'bg-stone-100 text-[#B86628]'
+                }`}
+              >
+                <Check className="w-3.5 h-3.5" />
+              </span>
+              <span className="leading-snug">{item}</span>
+            </li>
+          ))}
+        </ul>
+
+        {isPremium ? (
+          <Link
+            to={quoteHref}
+            className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-[#B86628] text-white text-sm font-semibold hover:bg-[#9f5620] transition-colors"
+          >
+            {pkg.ctaLabel} <ArrowRight className="w-4 h-4" />
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setDetailPkg(pkg)}
+            className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-white border border-stone-300 text-[#222222] text-sm font-semibold hover:bg-[#FAF7F0] hover:border-[#B86628]/50 transition-colors cursor-pointer"
+          >
+            {pkg.ctaLabel} <ArrowRight className="w-4 h-4 text-[#B86628]" />
+          </button>
+        )}
+      </div>
+    );
+  };
 
   return (
     <section className="bg-[#F5EFE6] py-16 sm:py-24 border-y border-stone-200">
@@ -170,76 +241,53 @@ export function PackagesSection() {
         </div>
 
         {/* 2. Three Premium Pricing Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
-          {PACKAGES.map((pkg) => {
-            const isPremium = Boolean(pkg.popular);
-            const quoteHref = `/quote?budget=${encodeURIComponent(`${pkg.name} (${pkg.rate}/sq.ft)`)}`;
+        {/* Mobile: Centered Premium with Left/Right Switcher & Tabs */}
+        <div className="md:hidden space-y-4">
+          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-white border border-stone-200 shadow-sm">
+            {PACKAGES.map((pkg, idx) => {
+              const active = idx === mobileIdx;
+              return (
+                <button
+                  key={pkg.id}
+                  type="button"
+                  onClick={() => setMobileIdx(idx)}
+                  className={`py-2 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    active
+                      ? 'bg-[#B86628] text-white shadow-sm'
+                      : 'text-stone-600 hover:bg-stone-100'
+                  }`}
+                >
+                  {pkg.id === 'standard' ? 'Standard' : pkg.id === 'premium' ? '★ Premium' : 'Luxury'}
+                </button>
+              );
+            })}
+          </div>
 
-            return (
-              <div
-                key={pkg.id}
-                className={`relative rounded-2xl p-7 sm:p-8 flex flex-col border transition-all duration-300 hover:-translate-y-1 ${
-                  isPremium
-                    ? 'bg-white border-2 border-[#B86628] shadow-[0_16px_40px_-12px_rgba(184,102,40,0.22)]'
-                    : 'bg-white border-stone-200 shadow-sm hover:shadow-md hover:border-stone-300'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-3 mb-4 min-h-6">
-                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-stone-500">
-                    {pkg.name}
-                  </span>
-                  {isPremium && (
-                    <span className="px-2.5 py-1 rounded-full bg-[#B86628] text-white text-[10px] font-bold uppercase tracking-wider">
-                      MOST POPULAR
-                    </span>
-                  )}
-                </div>
+          <div className="relative">
+            {renderPackageCard(PACKAGES[mobileIdx])}
 
-                <div className="flex items-baseline gap-1.5 mb-3">
-                  <span className="text-3xl sm:text-4xl font-bold text-[#222222] font-display tracking-tight">
-                    {pkg.rate}
-                  </span>
-                  <span className="text-sm text-stone-500">/ sq.ft</span>
-                </div>
+            <button
+              type="button"
+              aria-label="Previous package"
+              onClick={() => setMobileIdx((prev) => (prev - 1 + PACKAGES.length) % PACKAGES.length)}
+              className="absolute -left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white border border-stone-300 shadow-md flex items-center justify-center text-stone-700 hover:border-[#B86628] hover:text-[#B86628] transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next package"
+              onClick={() => setMobileIdx((prev) => (prev + 1) % PACKAGES.length)}
+              className="absolute -right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white border border-stone-300 shadow-md flex items-center justify-center text-stone-700 hover:border-[#B86628] hover:text-[#B86628] transition-colors cursor-pointer"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
 
-                <p className="text-sm text-stone-600 leading-relaxed mb-6 pb-6 border-b border-stone-200/80">
-                  {pkg.summary}
-                </p>
-
-                <ul className="space-y-3.5 text-sm text-[#222222] flex-1 mb-8">
-                  {pkg.highlights.map((item) => (
-                    <li key={item} className="flex items-start gap-3">
-                      <span
-                        className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${
-                          isPremium ? 'bg-[#B86628]/15 text-[#B86628]' : 'bg-stone-100 text-[#B86628]'
-                        }`}
-                      >
-                        <Check className="w-3.5 h-3.5" />
-                      </span>
-                      <span className="leading-snug">{item}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                {isPremium ? (
-                  <Link
-                    to={quoteHref}
-                    className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-[#B86628] text-white text-sm font-semibold hover:bg-[#9f5620] transition-colors"
-                  >
-                    {pkg.ctaLabel} <ArrowRight className="w-4 h-4" />
-                  </Link>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setDetailPkg(pkg)}
-                    className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-white border border-stone-300 text-[#222222] text-sm font-semibold hover:bg-[#FAF7F0] hover:border-[#B86628]/50 transition-colors cursor-pointer"
-                  >
-                    {pkg.ctaLabel} <ArrowRight className="w-4 h-4 text-[#B86628]" />
-                  </button>
-                )}
-              </div>
-            );
-          })}
+        {/* Desktop / Tablet: 3-Column Grid with Premium in Center */}
+        <div className="hidden md:grid md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
+          {PACKAGES.map((pkg) => renderPackageCard(pkg))}
         </div>
 
         {/* Custom Quote CTA Bar */}

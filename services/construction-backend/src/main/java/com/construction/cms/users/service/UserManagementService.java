@@ -101,10 +101,10 @@ public class UserManagementService {
             }
         }
         if (roles.isEmpty()) {
-            List<Role> all = roleRepo.findByCompanyIdOrderByNameAsc(companyId);
-            if (!all.isEmpty()) {
-                roles.add(all.get(0));
-            }
+            roleRepo.findAll().stream()
+                    .filter(r -> companyId.equals(r.getCompanyId()))
+                    .findFirst()
+                    .ifPresent(roles::add);
         }
 
         if (user == null) {

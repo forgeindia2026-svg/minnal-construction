@@ -6,7 +6,7 @@ import { useAuth } from './AuthContext';
 export function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('admin@construction.local');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
@@ -47,6 +47,7 @@ export function LoginPage() {
             <input
               type="text"
               required
+              placeholder="Enter your email or phone"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm"
@@ -58,7 +59,7 @@ export function LoginPage() {
               <input
                 type={showPassword ? 'text' : 'password'}
                 required
-                placeholder="Admin@12345"
+                placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full px-3 py-2 pr-10 border border-slate-300 rounded-md text-sm"

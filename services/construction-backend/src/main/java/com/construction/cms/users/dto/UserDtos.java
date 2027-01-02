@@ -28,7 +28,7 @@ public class UserDtos {
             @NotBlank(message = "Full name is required") String fullName,
             @NotBlank(message = "Email is required") @Email String email,
             String phone,
-            @NotBlank @Size(min = 8, message = "Password must be at least 8 characters") String password,
+            @NotBlank @Size(min = 6, message = "Password must be at least 6 characters") String password,
             @NotEmpty(message = "At least one role is required") Set<String> roleCodes
     ) {}
 

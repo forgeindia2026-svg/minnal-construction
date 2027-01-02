@@ -435,7 +435,8 @@ export function EmployeesPage() {
 
             {saveMut.isError && (
               <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
-                Could not save employee. Please check required fields.
+                {(saveMut.error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+                  'Could not save employee. Please check required fields.'}
               </div>
             )}
 

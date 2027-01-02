@@ -1,4 +1,4 @@
-import { ArrowRight, Check, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ArrowRight, Check, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -155,38 +155,52 @@ export function PackagesSection() {
         key={pkg.id}
         className={`relative rounded-2xl p-6 sm:p-8 flex flex-col border transition-all duration-300 hover:-translate-y-1 ${
           isPremium
-            ? 'bg-white border-2 border-[#B86628] shadow-[0_16px_40px_-12px_rgba(184,102,40,0.22)]'
+            ? 'bg-gradient-to-br from-[#B86628] via-[#A3561E] to-[#854213] text-white border-2 border-[#D48445] shadow-[0_20px_45px_-12px_rgba(184,102,40,0.45)]'
             : 'bg-white border-stone-200 shadow-sm hover:shadow-md hover:border-stone-300'
         }`}
       >
         <div className="flex items-center justify-between gap-3 mb-4 min-h-6">
-          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-stone-500">
+          <span
+            className={`text-xs font-semibold uppercase tracking-[0.14em] ${
+              isPremium ? 'text-amber-100' : 'text-stone-500'
+            }`}
+          >
             {pkg.name}
           </span>
           {isPremium && (
-            <span className="px-2.5 py-1 rounded-full bg-[#B86628] text-white text-[10px] font-bold uppercase tracking-wider">
+            <span className="px-2.5 py-1 rounded-full bg-white text-[#9F531B] text-[10px] font-bold uppercase tracking-wider shadow-sm">
               MOST POPULAR
             </span>
           )}
         </div>
 
         <div className="flex items-baseline gap-1.5 mb-3">
-          <span className="text-3xl sm:text-4xl font-bold text-[#222222] font-display tracking-tight">
+          <span
+            className={`text-3xl sm:text-4xl font-bold font-display tracking-tight ${
+              isPremium ? 'text-white' : 'text-[#222222]'
+            }`}
+          >
             {pkg.rate}
           </span>
-          <span className="text-sm text-stone-500">/ sq.ft</span>
+          <span className={`text-sm ${isPremium ? 'text-amber-100/85' : 'text-stone-500'}`}>
+            / sq.ft
+          </span>
         </div>
 
-        <p className="text-sm text-stone-600 leading-relaxed mb-6 pb-6 border-b border-stone-200/80">
+        <p
+          className={`text-sm leading-relaxed mb-6 pb-6 border-b ${
+            isPremium ? 'text-amber-50/90 border-white/20' : 'text-stone-600 border-stone-200/80'
+          }`}
+        >
           {pkg.summary}
         </p>
 
-        <ul className="space-y-3.5 text-sm text-[#222222] flex-1 mb-8">
+        <ul className={`space-y-3.5 text-sm flex-1 mb-8 ${isPremium ? 'text-white' : 'text-[#222222]'}`}>
           {pkg.highlights.map((item) => (
             <li key={item} className="flex items-start gap-3">
               <span
                 className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${
-                  isPremium ? 'bg-[#B86628]/15 text-[#B86628]' : 'bg-stone-100 text-[#B86628]'
+                  isPremium ? 'bg-white/20 text-white' : 'bg-stone-100 text-[#B86628]'
                 }`}
               >
                 <Check className="w-3.5 h-3.5" />
@@ -199,7 +213,7 @@ export function PackagesSection() {
         {isPremium ? (
           <Link
             to={quoteHref}
-            className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-[#B86628] text-white text-sm font-semibold hover:bg-[#9f5620] transition-colors"
+            className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-white text-[#9F531B] text-sm font-bold hover:bg-amber-50 transition-colors shadow-md"
           >
             {pkg.ctaLabel} <ArrowRight className="w-4 h-4" />
           </Link>
@@ -263,26 +277,7 @@ export function PackagesSection() {
             })}
           </div>
 
-          <div className="relative">
-            {renderPackageCard(PACKAGES[mobileIdx])}
-
-            <button
-              type="button"
-              aria-label="Previous package"
-              onClick={() => setMobileIdx((prev) => (prev - 1 + PACKAGES.length) % PACKAGES.length)}
-              className="absolute -left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white border border-stone-300 shadow-md flex items-center justify-center text-stone-700 hover:border-[#B86628] hover:text-[#B86628] transition-colors cursor-pointer"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <button
-              type="button"
-              aria-label="Next package"
-              onClick={() => setMobileIdx((prev) => (prev + 1) % PACKAGES.length)}
-              className="absolute -right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white border border-stone-300 shadow-md flex items-center justify-center text-stone-700 hover:border-[#B86628] hover:text-[#B86628] transition-colors cursor-pointer"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
-          </div>
+          <div>{renderPackageCard(PACKAGES[mobileIdx])}</div>
         </div>
 
         {/* Desktop / Tablet: 3-Column Grid with Premium in Center */}

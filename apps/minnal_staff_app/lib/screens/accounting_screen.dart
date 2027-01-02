@@ -78,6 +78,7 @@ class _AccountingScreenState extends State<AccountingScreen> {
 
   Future<void> _openAddSheet() async {
     String? projectId;
+    final manualProjectCtrl = TextEditingController();
     final partyCtrl = TextEditingController();
     final refCtrl = TextEditingController();
     final amountCtrl = TextEditingController();
@@ -115,6 +116,8 @@ class _AccountingScreenState extends State<AccountingScreen> {
                   items: [
                     if (!_isReceipt && !_isExpense)
                       const DropdownMenuItem<String?>(value: null, child: Text('General / Office')),
+                    if (!_isReceipt && !_isExpense)
+                      const DropdownMenuItem<String?>(value: '__MANUAL__', child: Text('+ Enter project manually')),
                     ..._projects.map((p) {
                       final pm = p as Map<String, dynamic>;
                       return DropdownMenuItem<String?>(
@@ -125,6 +128,17 @@ class _AccountingScreenState extends State<AccountingScreen> {
                   ],
                   onChanged: (v) => setModalState(() => projectId = v),
                 ),
+                if (projectId == '__MANUAL__') ...[
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: manualProjectCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Manual Project / Site Name',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 10),
                 TextField(
                   controller: partyCtrl,
@@ -263,8 +277,16 @@ class _AccountingScreenState extends State<AccountingScreen> {
                           'paymentMethod': paymentMode,
                         });
                       } else {
+                        final isManual = projectId == '__MANUAL__';
+                        final customProj = isManual && manualProjectCtrl.text.trim().isNotEmpty
+                            ? 'Project: ${manualProjectCtrl.text.trim()}'
+                            : '';
+                        final combinedNotes = [
+                          if (customProj.isNotEmpty) customProj,
+                          if (notesCtrl.text.trim().isNotEmpty) notesCtrl.text.trim(),
+                        ].join(' | ');
                         await widget.api.createAccountingEntry({
-                          'projectId': ?projectId,
+                          if (projectId != null && !isManual) 'projectId': projectId,
                           'entryType': widget.mode,
                           'partyName': partyCtrl.text.trim(),
                           if (refCtrl.text.trim().isNotEmpty) 'referenceNo': refCtrl.text.trim(),
@@ -272,7 +294,7 @@ class _AccountingScreenState extends State<AccountingScreen> {
                           'amount': amt,
                           'paymentMode': paymentMode,
                           'status': _showStatus ? 'OPEN' : 'PAID',
-                          if (notesCtrl.text.trim().isNotEmpty) 'notes': notesCtrl.text.trim(),
+                          if (combinedNotes.isNotEmpty) 'notes': combinedNotes,
                         });
                       }
                       if (ctx.mounted) Navigator.pop(ctx, true);

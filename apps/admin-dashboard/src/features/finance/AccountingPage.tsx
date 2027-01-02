@@ -101,6 +101,7 @@ export function AccountingPage({ mode }: { mode: AccountingMode }) {
   const [showAdd, setShowAdd] = useState(false);
 
   const [projectId, setProjectId] = useState('');
+  const [manualProject, setManualProject] = useState('');
   const [partyName, setPartyName] = useState('');
   const [referenceNo, setReferenceNo] = useState('');
   const [entryDate, setEntryDate] = useState(() => new Date().toISOString().slice(0, 10));
@@ -156,6 +157,8 @@ export function AccountingPage({ mode }: { mode: AccountingMode }) {
           paymentMethod: paymentMode,
         });
       }
+      const customProjNote = !projectId && manualProject.trim() ? `Project: ${manualProject.trim()}` : '';
+      const combinedNotes = [customProjNote, notes.trim()].filter(Boolean).join(' | ');
       return cmsApi.createAccountingEntry({
         projectId: projectId || undefined,
         entryType: mode,
@@ -165,7 +168,7 @@ export function AccountingPage({ mode }: { mode: AccountingMode }) {
         amount: amt,
         paymentMode,
         status: cfg.showStatus ? 'OPEN' : 'PAID',
-        notes: notes || undefined,
+        notes: combinedNotes || undefined,
       });
     },
     onSuccess: () => {
@@ -174,6 +177,8 @@ export function AccountingPage({ mode }: { mode: AccountingMode }) {
       qc.invalidateQueries({ queryKey: ['company-expenses'] });
       qc.invalidateQueries({ queryKey: ['company-finance-summary'] });
       setShowAdd(false);
+      setProjectId('');
+      setManualProject('');
       setPartyName('');
       setReferenceNo('');
       setAmount('');
@@ -377,21 +382,46 @@ export function AccountingPage({ mode }: { mode: AccountingMode }) {
             <div className="grid sm:grid-cols-2 gap-3">
               <div className="sm:col-span-2">
                 <label className="block text-xs font-semibold text-stone-600 mb-1">
-                  Project {cfg.requireProject ? '*' : '(Optional)'}
+                  Project {cfg.requireProject ? '*' : '(Optional — Select or Type Manually)'}
                 </label>
-                <select
-                  required={cfg.requireProject}
-                  value={projectId}
-                  onChange={(e) => setProjectId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white"
-                >
-                  <option value="">{cfg.requireProject ? '— Select project —' : 'General / Office'}</option>
-                  {(projects?.content ?? []).map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.projectName} ({p.projectCode})
-                    </option>
-                  ))}
-                </select>
+                {cfg.requireProject ? (
+                  <select
+                    required
+                    value={projectId}
+                    onChange={(e) => setProjectId(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white"
+                  >
+                    <option value="">— Select project —</option>
+                    {(projects?.content ?? []).map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.projectName} ({p.projectCode})
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <>
+                    <input
+                      list="accounting-project-options"
+                      value={manualProject}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setManualProject(val);
+                        const match = (projects?.content ?? []).find(
+                          (p) => `${p.projectName} (${p.projectCode})` === val || p.projectName === val
+                        );
+                        setProjectId(match ? match.id : '');
+                      }}
+                      placeholder="Select existing project or type manually (e.g. General / Office)"
+                      className="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white"
+                    />
+                    <datalist id="accounting-project-options">
+                      <option value="General / Office" />
+                      {(projects?.content ?? []).map((p) => (
+                        <option key={p.id} value={`${p.projectName} (${p.projectCode})`} />
+                      ))}
+                    </datalist>
+                  </>
+                )}
               </div>
 
               <div className="sm:col-span-2">

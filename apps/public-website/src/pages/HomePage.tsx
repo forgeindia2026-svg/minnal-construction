@@ -347,9 +347,15 @@ export function HomePage() {
               { icon: ShieldCheck, step: '03', title: 'Daily Photo Updates', desc: 'Verified materials, quality checklists, and daily site photo updates.' },
               { icon: CheckCircle2, step: '04', title: 'Inspection & Handover', desc: 'Multi-point snag check, warranty docs, and key handover.' },
             ].map((item) => (
-              <div key={item.step} className="p-6 bg-stone-900 rounded-2xl border border-stone-800 hover:border-amber-500/50 transition-colors">
-                <span className="text-xs font-mono font-bold text-amber-400">{item.step}</span>
-                <item.icon className="w-7 h-7 text-amber-400 my-3" />
+              <div key={item.step} className="p-5 sm:p-6 bg-stone-900 rounded-2xl border border-stone-800 hover:border-amber-500/50 transition-colors">
+                <div className="flex items-center justify-between mb-4">
+                  <span className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/25 flex items-center justify-center">
+                    <item.icon className="w-5 h-5 text-amber-400" />
+                  </span>
+                  <span className="px-2.5 py-1 rounded-full bg-stone-800 text-[11px] font-mono font-bold text-amber-300">
+                    STEP {item.step}
+                  </span>
+                </div>
                 <h3 className="font-semibold text-white mb-1.5">{item.title}</h3>
                 <p className="text-sm text-stone-400 leading-relaxed">{item.desc}</p>
               </div>

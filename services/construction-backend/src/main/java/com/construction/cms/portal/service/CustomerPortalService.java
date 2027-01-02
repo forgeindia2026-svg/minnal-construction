@@ -168,6 +168,7 @@ public class CustomerPortalService {
                 .getContent()
                 .stream()
                 .filter(r -> r.getProjectId().equals(projectId))
+                .filter(r -> "APPROVED".equals(r.getStatus()))
                 .sorted(Comparator.comparing(SiteReport::getReportDate).reversed())
                 .limit(90)
                 .map(r -> {

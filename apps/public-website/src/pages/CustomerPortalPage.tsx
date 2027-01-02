@@ -377,10 +377,10 @@ export function CustomerPortalPage() {
             </div>
 
             {/* Daily Site Work Updates & Photos */}
-            <div className="bg-white rounded-2xl border border-stone-200 shadow-xs overflow-hidden">
-              <div className="px-5 py-4 bg-[#181614] text-white flex flex-wrap items-center justify-between gap-2">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+              <div className="px-5 py-4 bg-[#0B2559] text-white flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-amber-400" />
+                  <Calendar className="w-4 h-4 text-sky-300" />
                   <h2 className="font-semibold text-sm">Daily Site Work Updates &amp; Photos</h2>
                 </div>
                 <div className="flex items-center gap-2">
@@ -388,44 +388,49 @@ export function CustomerPortalPage() {
                     type="date"
                     value={dateFilter}
                     onChange={(e) => setDateFilter(e.target.value)}
-                    className="px-2.5 py-1 rounded-lg bg-stone-800 text-white text-xs border border-stone-700"
+                    className="px-2.5 py-1 rounded-lg bg-white text-slate-800 text-xs font-medium border border-sky-200"
                   />
                   {dateFilter && (
                     <button
                       type="button"
                       onClick={() => setDateFilter('')}
-                      className="text-xs text-amber-300 hover:underline"
+                      className="text-xs font-semibold text-sky-300 hover:underline"
                     >
                       All Days
                     </button>
                   )}
                 </div>
               </div>
-              <div className="divide-y divide-stone-100">
+              <div className="divide-y divide-slate-100">
                 {(() => {
                   const list = dateFilter
                     ? portal.dailyUpdates.filter((u) => u.reportDate === dateFilter)
                     : portal.dailyUpdates;
                   if (!list.length) {
                     return (
-                      <p className="text-sm text-stone-500 text-center py-8">
+                      <p className="text-sm text-slate-500 text-center py-8 px-4">
                         {dateFilter
-                          ? `No daily updates recorded on ${dateFilter}.`
-                          : 'Daily morning & evening site updates and photos will appear here.'}
+                          ? `No approved site updates on ${dateFilter}.`
+                          : 'Verified daily site updates and progress photos will appear here once approved.'}
                       </p>
                     );
                   }
                   return list.map((upd) => (
                     <div key={upd.id} className="p-5 space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-[#B86628] bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
-                          {upd.reportDate}
-                        </span>
-                        <span className="text-xs text-stone-500">
-                          Workforce: {upd.workforceCount} • Weather: {upd.weather || 'Clear'}
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-[#0B2559] bg-sky-50 border border-sky-200 px-2.5 py-0.5 rounded-full">
+                            {upd.reportDate}
+                          </span>
+                          <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                            Verified Update
+                          </span>
+                        </div>
+                        <span className="text-xs text-slate-500 font-medium">
+                          {upd.workforceCount} Workers{upd.weather ? ` • ${upd.weather}` : ''}
                         </span>
                       </div>
-                      <p className="text-sm text-stone-800">{upd.workSummary}</p>
+                      <p className="text-sm text-slate-800 leading-relaxed">{upd.workSummary}</p>
                       {upd.photos.length > 0 && (
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
                           {upd.photos.map((ph) => {
@@ -435,7 +440,7 @@ export function CustomerPortalPage() {
                                 key={ph.id}
                                 type="button"
                                 onClick={() => setLightboxUrl(url)}
-                                className="group relative rounded-xl overflow-hidden border border-stone-200 aspect-video bg-stone-100"
+                                className="group relative rounded-xl overflow-hidden border border-slate-200 aspect-video bg-slate-100"
                               >
                                 <img
                                   src={url}

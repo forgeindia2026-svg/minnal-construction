@@ -39,7 +39,7 @@ export function HeroSlider() {
   const current = HERO_SLIDES[active];
 
   return (
-    <section className="relative bg-stone-950 text-white overflow-hidden">
+    <section className="relative bg-stone-950 text-white overflow-hidden border-t border-white/10 min-h-[480px] sm:min-h-[560px] flex items-center">
       {/* Background Slides with Crossfade */}
       {HERO_SLIDES.map((slide, idx) => (
         <img
@@ -47,19 +47,19 @@ export function HeroSlider() {
           src={slide.image}
           alt={slide.title}
           className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-out ${
-            idx === active ? 'opacity-50 scale-105' : 'opacity-0 scale-100'
+            idx === active ? 'opacity-60 scale-105' : 'opacity-0 scale-100'
           }`}
         />
       ))}
 
-      <div className="absolute inset-0 bg-gradient-to-r from-stone-950 via-stone-950/85 to-stone-950/35" />
+      <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/75 to-stone-950/45 sm:bg-gradient-to-r sm:from-stone-950 sm:via-stone-950/85 sm:to-stone-950/35" />
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-7 pb-12 sm:py-24 lg:py-28">
+      <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-24 lg:py-28">
         <div className="max-w-2xl">
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.12] mb-4 sm:mb-6 sm:min-h-[2.2em]">
+          <h1 className="text-[32px] sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.12] mb-4 sm:mb-6 sm:min-h-[2.2em]">
             {current.title}
           </h1>
-          <p className="text-stone-200 text-base sm:text-lg mb-6 sm:mb-8 leading-relaxed max-w-xl">
+          <p className="text-stone-200 text-sm sm:text-lg mb-7 sm:mb-8 leading-relaxed max-w-xl">
             {current.subtitle}
           </p>
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
@@ -75,6 +75,21 @@ export function HeroSlider() {
             >
               Explore Portfolio
             </Link>
+          </div>
+
+          {/* Slide Dots */}
+          <div className="mt-8 flex items-center gap-2">
+            {HERO_SLIDES.map((slide, idx) => (
+              <button
+                key={slide.image}
+                type="button"
+                aria-label={`Show slide ${idx + 1}`}
+                onClick={() => setActive(idx)}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  idx === active ? 'w-7 bg-amber-400' : 'w-2 bg-white/35 hover:bg-white/60'
+                }`}
+              />
+            ))}
           </div>
         </div>
       </div>

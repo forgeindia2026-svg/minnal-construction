@@ -77,7 +77,7 @@ public class ProjectService {
     }
 
     @Transactional
-    public ProjectResponse updateProject(UUID companyId, UUID userId, UUID id, ProjectDtos.ProjectUpdateRequest req) {
+    public ProjectResponse updateProject(UUID companyId, UUID userId, UUID id, ProjectUpdateRequest req) {
         Project p = findOwned(companyId, id);
         if (req.projectName() != null && !req.projectName().isBlank()) p.setProjectName(req.projectName().trim());
         if (req.city() != null) p.setCity(req.city().trim());

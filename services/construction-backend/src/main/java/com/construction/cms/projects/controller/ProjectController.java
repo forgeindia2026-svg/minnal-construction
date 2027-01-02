@@ -59,7 +59,7 @@ public class ProjectController {
     public ApiResponse<ProjectResponse> update(
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable UUID id,
-            @RequestBody ProjectDtos.ProjectUpdateRequest req
+            @RequestBody ProjectUpdateRequest req
     ) {
         return ApiResponse.ok("Project updated", projectService.updateProject(principal.getCompanyId(), principal.getUserId(), id, req));
     }

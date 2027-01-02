@@ -1,11 +1,24 @@
 package com.construction.cms.finance.controller;
 
+import com.construction.cms.common.exception.ApiException;
 import com.construction.cms.common.response.ApiResponse;
 import com.construction.cms.common.security.UserPrincipal;
+import com.construction.cms.common.storage.CloudinaryStorageService;
 import com.construction.cms.crm.entity.Customer;
 import com.construction.cms.crm.repository.CustomerRepository;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import com.construction.cms.finance.entity.AccountingEntry;
 import com.construction.cms.finance.entity.SiteCustomerPayment;
 import com.construction.cms.finance.entity.SiteExpense;
@@ -38,19 +51,23 @@ public class AccountingController {
     private final SiteExpenseRepository expenseRepo;
     private final ProjectRepository projectRepo;
     private final CustomerRepository customerRepo;
+    private final CloudinaryStorageService cloudinary;
+    private static final Path BILL_UPLOAD_ROOT = Paths.get("uploads", "bills");
 
     public AccountingController(
             AccountingEntryRepository entryRepo,
             SiteCustomerPaymentRepository paymentRepo,
             SiteExpenseRepository expenseRepo,
             ProjectRepository projectRepo,
-            CustomerRepository customerRepo
+            CustomerRepository customerRepo,
+            CloudinaryStorageService cloudinary
     ) {
         this.entryRepo = entryRepo;
         this.paymentRepo = paymentRepo;
         this.expenseRepo = expenseRepo;
         this.projectRepo = projectRepo;
         this.customerRepo = customerRepo;
+        this.cloudinary = cloudinary;
     }
 
     public record AccountingEntryDto(
@@ -65,7 +82,8 @@ public class AccountingController {
             BigDecimal amount,
             String paymentMode,
             String status,
-            String notes
+            String notes,
+            String attachmentUrl
     ) {}
 
     public record CreateAccountingEntryRequest(
@@ -77,7 +95,8 @@ public class AccountingController {
             @NotNull @DecimalMin("0.01") BigDecimal amount,
             String paymentMode,
             String status,
-            String notes
+            String notes,
+            String attachmentUrl
     ) {}
 
     public record UpdateStatusRequest(@NotBlank String status) {}
@@ -105,7 +124,8 @@ public class AccountingController {
             BigDecimal amount,
             LocalDate expenseDate,
             String paidTo,
-            String paymentMode
+            String paymentMode,
+            String attachmentUrl
     ) {}
 
     private Map<UUID, Project> projectMap(UUID companyId) {
@@ -127,7 +147,8 @@ public class AccountingController {
                 e.getAmount(),
                 e.getPaymentMode(),
                 e.getStatus(),
-                e.getNotes()
+                e.getNotes(),
+                e.getAttachmentUrl()
         );
     }
 
@@ -159,6 +180,7 @@ public class AccountingController {
         e.setPaymentMode(req.paymentMode());
         e.setStatus(req.status() != null && !req.status().isBlank() ? req.status() : "OPEN");
         e.setNotes(req.notes());
+        e.setAttachmentUrl(req.attachmentUrl());
         e.setCreatedBy(principal.getUserId());
         AccountingEntry saved = entryRepo.save(e);
         return ApiResponse.ok("Saved", toDto(saved, projectMap(principal.getCompanyId())));
@@ -232,8 +254,47 @@ public class AccountingController {
                     ex.getAmount(),
                     ex.getExpenseDate(),
                     ex.getPayeeName(),
-                    ex.getPaymentMethod()
+                    ex.getPaymentMethod(),
+                    ex.getAttachmentUrl()
             );
         }).toList());
+    }
+
+    @PostMapping(value = "/upload-bill", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ApiResponse<Map<String, String>> uploadBillPhoto(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @RequestParam("file") MultipartFile file
+    ) throws IOException {
+        if (file.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Please select an image or PDF file");
+        }
+        String url;
+        if (cloudinary.isEnabled()) {
+            url = cloudinary.upload(file, "minnal/bills");
+        } else {
+            Files.createDirectories(BILL_UPLOAD_ROOT);
+            String orig = file.getOriginalFilename() != null ? file.getOriginalFilename() : "bill.jpg";
+            String ext = orig.contains(".") ? orig.substring(orig.lastIndexOf('.')) : ".jpg";
+            String stored = UUID.randomUUID() + ext;
+            Files.copy(file.getInputStream(), BILL_UPLOAD_ROOT.resolve(stored));
+            url = "/api/v1/finance/bill-file/" + stored;
+        }
+        return ApiResponse.ok("Uploaded", Map.of("url", url));
+    }
+
+    @GetMapping("/bill-file/{fileName}")
+    public ResponseEntity<Resource> viewBillFile(@PathVariable String fileName) throws IOException {
+        Path safe = BILL_UPLOAD_ROOT.resolve(Paths.get(fileName).getFileName().toString());
+        if (!Files.exists(safe)) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Bill file not found");
+        }
+        String lower = fileName.toLowerCase();
+        MediaType mt = lower.endsWith(".png") ? MediaType.IMAGE_PNG
+                : lower.endsWith(".pdf") ? MediaType.APPLICATION_PDF
+                : MediaType.IMAGE_JPEG;
+        return ResponseEntity.ok()
+                .contentType(mt)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + fileName + "\"")
+                .body(new UrlResource(safe.toUri()));
     }
 }

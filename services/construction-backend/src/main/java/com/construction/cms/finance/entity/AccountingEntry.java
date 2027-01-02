@@ -44,6 +44,9 @@ public class AccountingEntry {
     @Column(columnDefinition = "TEXT")
     private String notes;
 
+    @Column(name = "attachment_url", length = 500)
+    private String attachmentUrl;
+
     @Column(name = "created_by")
     private UUID createdBy;
 
@@ -74,6 +77,8 @@ public class AccountingEntry {
     public void setStatus(String status) { this.status = status; }
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
+    public String getAttachmentUrl() { return attachmentUrl; }
+    public void setAttachmentUrl(String attachmentUrl) { this.attachmentUrl = attachmentUrl; }
     public UUID getCreatedBy() { return createdBy; }
     public void setCreatedBy(UUID createdBy) { this.createdBy = createdBy; }
 }

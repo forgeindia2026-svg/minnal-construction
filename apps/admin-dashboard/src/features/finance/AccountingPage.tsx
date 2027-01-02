@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, Plus, Search, Trash2, X } from 'lucide-react';
+import { Camera, CheckCircle2, Eye, Plus, Search, Trash2, X } from 'lucide-react';
 import { FormEvent, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { cmsApi } from '../../services/api';
@@ -109,6 +109,8 @@ export function AccountingPage({ mode }: { mode: AccountingMode }) {
   const [paymentMode, setPaymentMode] = useState('BANK_TRANSFER');
   const [category, setCategory] = useState('MATERIAL');
   const [notes, setNotes] = useState('');
+  const [billFile, setBillFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const { data: projects } = useQuery({ queryKey: ['projects'], queryFn: cmsApi.listProjects });
 
@@ -136,6 +138,10 @@ export function AccountingPage({ mode }: { mode: AccountingMode }) {
   const createMut = useMutation({
     mutationFn: async () => {
       const amt = Number(amount);
+      let attachmentUrl: string | undefined;
+      if (billFile) {
+        attachmentUrl = await cmsApi.uploadBillAttachment(billFile);
+      }
       if (isReceipt) {
         if (!projectId) throw new Error('Please select a project');
         return cmsApi.recordSitePayment(projectId, {
@@ -155,6 +161,7 @@ export function AccountingPage({ mode }: { mode: AccountingMode }) {
           payeeName: referenceNo || undefined,
           amount: amt,
           paymentMethod: paymentMode,
+          attachmentUrl,
         });
       }
       const customProjNote = !projectId && manualProject.trim() ? `Project: ${manualProject.trim()}` : '';
@@ -169,6 +176,7 @@ export function AccountingPage({ mode }: { mode: AccountingMode }) {
         paymentMode,
         status: cfg.showStatus ? 'OPEN' : 'PAID',
         notes: combinedNotes || undefined,
+        attachmentUrl,
       });
     },
     onSuccess: () => {
@@ -183,6 +191,7 @@ export function AccountingPage({ mode }: { mode: AccountingMode }) {
       setReferenceNo('');
       setAmount('');
       setNotes('');
+      setBillFile(null);
     },
   });
 
@@ -210,6 +219,7 @@ export function AccountingPage({ mode }: { mode: AccountingMode }) {
           mode: r.paymentMode,
           amount: Number(r.amount || 0),
           status: 'RECEIVED',
+          attachmentUrl: undefined as string | undefined,
           deletable: false,
         }))
         .filter((x) => !q || `${x.party} ${x.project} ${x.ref}`.toLowerCase().includes(q));
@@ -226,6 +236,7 @@ export function AccountingPage({ mode }: { mode: AccountingMode }) {
           mode: ex.paymentMode,
           amount: Number(ex.amount || 0),
           status: ex.category,
+          attachmentUrl: ex.attachmentUrl,
           deletable: false,
         }))
         .filter((x) => !q || `${x.party} ${x.project} ${x.ref}`.toLowerCase().includes(q));
@@ -241,6 +252,7 @@ export function AccountingPage({ mode }: { mode: AccountingMode }) {
         mode: e.paymentMode || '—',
         amount: Number(e.amount || 0),
         status: e.status,
+        attachmentUrl: e.attachmentUrl,
         deletable: true,
       }))
       .filter((x) => !q || `${x.party} ${x.project} ${x.ref}`.toLowerCase().includes(q));
@@ -338,6 +350,16 @@ export function AccountingPage({ mode }: { mode: AccountingMode }) {
                         >
                           {r.status}
                         </span>
+                        {r.attachmentUrl && (
+                          <button
+                            type="button"
+                            onClick={() => setPreviewUrl(r.attachmentUrl!)}
+                            title="View Bill Photo"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-100"
+                          >
+                            <Eye className="w-3.5 h-3.5 text-amber-600" /> Bill
+                          </button>
+                        )}
                         {r.deletable && cfg.showStatus && r.status !== 'PAID' && (
                           <button
                             type="button"
@@ -513,6 +535,38 @@ export function AccountingPage({ mode }: { mode: AccountingMode }) {
                   />
                 </div>
               )}
+
+              {!isReceipt && (
+                <div className="sm:col-span-2 p-3 rounded-xl bg-stone-50 border border-stone-200 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-semibold text-stone-700 inline-flex items-center gap-1.5">
+                      <Camera className="w-3.5 h-3.5 text-amber-600" /> Bill / Receipt Photo (Optional)
+                    </label>
+                    {billFile && (
+                      <button
+                        type="button"
+                        onClick={() => setBillFile(null)}
+                        className="text-[11px] font-semibold text-rose-600 hover:underline"
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,application/pdf"
+                    onChange={(e) => setBillFile(e.target.files?.[0] ?? null)}
+                    className="w-full text-xs text-stone-600 file:mr-2.5 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-stone-900 file:text-white"
+                  />
+                  {billFile && billFile.type.startsWith('image/') && (
+                    <img
+                      src={URL.createObjectURL(billFile)}
+                      alt="Bill preview"
+                      className="w-24 h-20 object-cover rounded-lg border border-stone-200"
+                    />
+                  )}
+                </div>
+              )}
             </div>
 
             {createMut.isError && (
@@ -536,6 +590,24 @@ export function AccountingPage({ mode }: { mode: AccountingMode }) {
               </button>
             </div>
           </form>
+        </div>
+      )}
+      {/* Bill / Receipt Photo Viewer Modal */}
+      {previewUrl && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onClick={() => setPreviewUrl(null)}>
+          <div className="bg-white rounded-2xl max-w-2xl w-full p-4 space-y-3 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b border-stone-100 pb-2">
+              <h3 className="text-sm font-bold text-stone-900">Bill / Receipt Proof</h3>
+              <button type="button" onClick={() => setPreviewUrl(null)} className="p-1 rounded-lg hover:bg-stone-100">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            {previewUrl.toLowerCase().endsWith('.pdf') ? (
+              <iframe src={previewUrl} title="Bill PDF" className="w-full h-[70vh] rounded-xl border border-stone-200" />
+            ) : (
+              <img src={previewUrl} alt="Bill Proof" className="w-full max-h-[75vh] object-contain rounded-xl bg-stone-50" />
+            )}
+          </div>
         </div>
       )}
     </div>

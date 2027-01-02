@@ -36,7 +36,8 @@ public class SiteFinanceDtos {
             String payeeName,
             @NotNull @DecimalMin("0.01") BigDecimal amount,
             String paymentMethod,
-            String notes
+            String notes,
+            String attachmentUrl
     ) {}
 
     public record ExpenseResponse(
@@ -48,6 +49,7 @@ public class SiteFinanceDtos {
             BigDecimal amount,
             String paymentMethod,
             String notes,
+            String attachmentUrl,
             Instant createdAt
     ) {}
 

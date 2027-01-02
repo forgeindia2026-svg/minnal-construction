@@ -594,7 +594,7 @@ export const cmsApi = {
   },
   recordSiteExpense: async (
     projectId: string,
-    payload: { expenseDate: string; category: string; description: string; payeeName?: string; amount: number; paymentMethod?: string }
+    payload: { expenseDate: string; category: string; description: string; payeeName?: string; amount: number; paymentMethod?: string; attachmentUrl?: string }
   ) => {
     const res = await api.post<ApiEnvelope<SiteExpense>>(`/projects/${projectId}/finance/expenses`, payload);
     return res.data.data;
@@ -627,6 +627,7 @@ export const cmsApi = {
       paymentMode?: string;
       status: string;
       notes?: string;
+      attachmentUrl?: string;
     }[]>>(type ? `/finance/entries?type=${encodeURIComponent(type)}` : '/finance/entries');
     return res.data.data;
   },
@@ -640,9 +641,16 @@ export const cmsApi = {
     paymentMode?: string;
     status?: string;
     notes?: string;
+    attachmentUrl?: string;
   }) => {
     const res = await api.post('/finance/entries', payload);
     return res.data.data;
+  },
+  uploadBillAttachment: async (file: File) => {
+    const form = new FormData();
+    form.append('file', file);
+    const res = await api.post<ApiEnvelope<{ url: string }>>('/finance/upload-bill', form);
+    return res.data.data.url;
   },
   updateAccountingStatus: async (id: string, status: string) => {
     const res = await api.patch(`/finance/entries/${id}/status`, { status });
@@ -679,6 +687,7 @@ export const cmsApi = {
       expenseDate: string;
       paidTo?: string;
       paymentMode: string;
+      attachmentUrl?: string;
     }[]>>('/finance/expenses');
     return res.data.data;
   },

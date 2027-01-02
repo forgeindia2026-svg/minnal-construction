@@ -110,6 +110,7 @@ public class SiteFinanceService {
         e.setAmount(req.amount().setScale(2, RoundingMode.HALF_UP));
         e.setPaymentMethod(req.paymentMethod() != null ? req.paymentMethod().toUpperCase() : "CASH");
         e.setNotes(req.notes());
+        e.setAttachmentUrl(req.attachmentUrl());
         e.setRecordedBy(userId);
         return toExpenseResponse(expenseRepo.save(e));
     }
@@ -129,7 +130,7 @@ public class SiteFinanceService {
     private ExpenseResponse toExpenseResponse(SiteExpense e) {
         return new ExpenseResponse(
                 e.getId(), e.getExpenseDate(), e.getCategory(), e.getDescription(),
-                e.getPayeeName(), e.getAmount(), e.getPaymentMethod(), e.getNotes(), e.getCreatedAt()
+                e.getPayeeName(), e.getAmount(), e.getPaymentMethod(), e.getNotes(), e.getAttachmentUrl(), e.getCreatedAt()
         );
     }
 }

@@ -76,68 +76,68 @@ export function PublicLayout() {
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
+      </header>
 
-        {/* Mobile Slide-Over Drawer */}
-        {mobileOpen && (
-          <div className="lg:hidden fixed inset-0 z-50 flex justify-end">
-            <div
-              className="fixed inset-0 bg-black/60 backdrop-blur-xs"
-              onClick={() => setMobileOpen(false)}
-            />
-            <div className="relative z-10 w-72 max-w-[82vw] h-full bg-[#181614] border-l border-stone-800 flex flex-col shadow-2xl">
-              <div className="h-16 px-4 flex items-center justify-between border-b border-stone-800">
-                <div className="flex items-center gap-2.5">
-                  <img src="/images/minnal-logo.jpg" alt="Minnal" className="h-8 w-8 rounded-lg object-cover border border-amber-400/40" />
-                  <span className="text-sm font-bold text-white">Menu</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setMobileOpen(false)}
-                  className="p-2 rounded-lg text-stone-400 hover:text-white hover:bg-stone-800"
-                  aria-label="Close Menu"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+      {/* Mobile Slide-Over Drawer (outside sticky backdrop-blur header so fixed inset-0 covers full viewport) */}
+      {mobileOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex justify-end">
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
+            onClick={() => setMobileOpen(false)}
+          />
+          <div className="relative z-10 w-72 max-w-[82vw] h-dvh bg-[#181614] border-l border-stone-800 flex flex-col shadow-2xl">
+            <div className="h-16 px-4 flex items-center justify-between border-b border-stone-800 shrink-0">
+              <div className="flex items-center gap-2.5">
+                <img src="/images/minnal-logo.jpg" alt="Minnal" className="h-8 w-8 rounded-lg object-cover border border-amber-400/40" />
+                <span className="text-sm font-bold text-white">Menu</span>
               </div>
-              <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
-                {NAV_LINKS.map((item) => (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.to === '/'}
-                    onClick={() => setMobileOpen(false)}
-                    className={({ isActive }) =>
-                      `block px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                        isActive
-                          ? 'bg-amber-500/15 text-amber-400 font-semibold border-l-2 border-amber-400'
-                          : 'text-stone-200 hover:bg-stone-800/70 hover:text-white'
-                      }`
-                    }
-                  >
-                    {item.label}
-                  </NavLink>
-                ))}
-              </nav>
-              <div className="p-4 border-t border-stone-800 space-y-2.5 bg-[#141210]">
-                <Link
-                  to="/track"
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                className="p-2 rounded-lg text-stone-400 hover:text-white hover:bg-stone-800"
+                aria-label="Close Menu"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+              {NAV_LINKS.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === '/'}
                   onClick={() => setMobileOpen(false)}
-                  className="block w-full text-center px-4 py-2.5 rounded-xl border border-stone-700 text-stone-100 hover:bg-stone-800 text-sm font-semibold"
+                  className={({ isActive }) =>
+                    `block px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'bg-amber-500/15 text-amber-400 font-semibold border-l-2 border-amber-400'
+                        : 'text-stone-200 hover:bg-stone-800/70 hover:text-white'
+                    }`
+                  }
                 >
-                  Customer Portal
-                </Link>
-                <Link
-                  to="/quote"
-                  onClick={() => setMobileOpen(false)}
-                  className="block w-full text-center px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 text-sm font-bold"
-                >
-                  Request a Quote
-                </Link>
-              </div>
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
+            <div className="p-4 border-t border-stone-800 space-y-2.5 bg-[#141210] shrink-0">
+              <Link
+                to="/track"
+                onClick={() => setMobileOpen(false)}
+                className="block w-full text-center px-4 py-2.5 rounded-xl border border-stone-700 text-stone-100 hover:bg-stone-800 text-sm font-semibold"
+              >
+                Customer Portal
+              </Link>
+              <Link
+                to="/quote"
+                onClick={() => setMobileOpen(false)}
+                className="block w-full text-center px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 text-sm font-bold"
+              >
+                Request a Quote
+              </Link>
             </div>
           </div>
-        )}
-      </header>
+        </div>
+      )}
 
       <main className="flex-1">
         <Outlet />

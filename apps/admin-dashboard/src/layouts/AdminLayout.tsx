@@ -5,6 +5,8 @@ import {
   BarChart3,
   BookOpen,
   Building2,
+  ChevronDown,
+  ChevronRight,
   ClipboardList,
   Coins,
   Database,
@@ -36,7 +38,7 @@ import {
   X,
 } from 'lucide-react';
 import { useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../features/auth/AuthContext';
 
 interface NavItem {
@@ -152,7 +154,18 @@ const NAV_GROUPS: NavGroup[] = [
 
 export function AdminLayout() {
   const { user, logout } = useAuth();
+  const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({
+    MASTERS: true,
+    SETTINGS: true,
+    REPORTS: true,
+    CONTROL: true,
+  });
+
+  const toggleGroup = (group: string) => {
+    setCollapsedGroups((prev) => ({ ...prev, [group]: !prev[group] }));
+  };
 
   const isSuperOrAdmin = user?.roles.includes('SUPER_ADMIN') || user?.roles.includes('ADMIN');
 
@@ -192,37 +205,60 @@ export function AdminLayout() {
         </button>
       </div>
 
-      <nav className="flex-1 p-3 space-y-4 overflow-y-auto">
+      <nav className="flex-1 p-3 space-y-2.5 overflow-y-auto">
         {NAV_GROUPS.map((grp, idx) => {
           const items = grp.items.filter(canView);
           if (items.length === 0) return null;
           const GrpIcon = grp.groupIcon;
+          const hasActiveItem = items.some((it) =>
+            it.to === '/' ? location.pathname === '/' : location.pathname.startsWith(it.to)
+          );
+          const isCollapsed = Boolean(grp.group && collapsedGroups[grp.group] && !hasActiveItem);
           return (
             <div key={grp.group ?? `top-${idx}`} className="space-y-0.5">
               {grp.group && (
-                <div className="px-3 pt-1 pb-1.5 flex items-center gap-2 text-[10px] font-bold tracking-wider text-stone-500 uppercase">
-                  {GrpIcon && <GrpIcon className="w-3.5 h-3.5 text-stone-500" />}
-                  <span>{grp.group}</span>
-                </div>
-              )}
-              {items.map(({ to, label, icon: Icon }) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  end={to === '/'}
-                  onClick={() => setMobileOpen(false)}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-                      isActive
-                        ? 'bg-[#B86628]/20 text-amber-400 border-l-2 border-amber-400'
-                        : 'text-stone-400 hover:bg-stone-800/70 hover:text-white'
-                    }`
-                  }
+                <button
+                  type="button"
+                  onClick={() => toggleGroup(grp.group!)}
+                  className="w-full px-3 py-1.5 rounded-lg flex items-center justify-between text-[10px] font-bold tracking-wider text-stone-400 hover:text-white hover:bg-stone-800/50 uppercase transition-colors"
                 >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{label}</span>
-                </NavLink>
-              ))}
+                  <span className="flex items-center gap-2">
+                    {GrpIcon && <GrpIcon className="w-3.5 h-3.5 text-stone-500" />}
+                    <span>{grp.group}</span>
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    {isCollapsed && (
+                      <span className="px-1.5 py-0.5 rounded bg-stone-800 text-[9px] text-stone-400 font-semibold">
+                        {items.length}
+                      </span>
+                    )}
+                    {isCollapsed ? (
+                      <ChevronRight className="w-3.5 h-3.5 text-stone-500" />
+                    ) : (
+                      <ChevronDown className="w-3.5 h-3.5 text-stone-500" />
+                    )}
+                  </span>
+                </button>
+              )}
+              {!isCollapsed &&
+                items.map(({ to, label, icon: Icon }) => (
+                  <NavLink
+                    key={to}
+                    to={to}
+                    end={to === '/'}
+                    onClick={() => setMobileOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                        isActive
+                          ? 'bg-[#B86628]/20 text-amber-400 border-l-2 border-amber-400'
+                          : 'text-stone-400 hover:bg-stone-800/70 hover:text-white'
+                      }`
+                    }
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span>{label}</span>
+                  </NavLink>
+                ))}
             </div>
           );
         })}
